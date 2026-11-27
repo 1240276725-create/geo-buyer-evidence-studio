@@ -20,7 +20,7 @@ import { Input } from "@/components/ui/input";
 import { useWorkspace } from "@/lib/workspace-store";
 
 const NAV = [
-  { path: "/", label: "数据诊断", icon: BarChart3, step: "01" },
+  { path: "/diagnosis", label: "数据诊断", icon: BarChart3, step: "01" },
   { path: "/research", label: "买家调研", icon: Users, step: "02" },
   { path: "/quotation", label: "服务报价", icon: Wallet, step: "03" },
   { path: "/proposal", label: "客户方案", icon: FileText, step: "04" },
@@ -42,7 +42,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
   return (
     <div className={`workspace ${collapsed ? "is-collapsed" : ""}`}>
       <aside className="workspace-sidebar">
-        <Link to="/" className="brand">
+        <Link to="/" className="brand" aria-label="返回产品首页">
           <span className="brand-mark">
             <Layers size={23} />
           </span>

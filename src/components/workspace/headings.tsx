@@ -52,7 +52,7 @@ export function NextStep({
   title,
   subtitle,
 }: {
-  to: "/" | "/research" | "/quotation" | "/proposal";
+  to: "/" | "/diagnosis" | "/research" | "/quotation" | "/proposal";
   title: string;
   subtitle: string;
 }) {

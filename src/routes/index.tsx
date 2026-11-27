@@ -1,412 +1,241 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import {
-  ArrowDownToLine,
-  Building2,
-  CircleCheck,
-  Earth,
-  Info,
+  ArrowRight,
+  BarChart3,
+  CircleHelp,
+  ClipboardCheck,
+  FileText,
   Layers,
-  MessageSquare,
-  Package,
-  Pencil,
-  RotateCcw,
-  ScanLine,
-  Search,
-  ShieldCheck,
-  TriangleAlert,
-  Check,
+  Scale,
+  SearchCheck,
+  ShieldAlert,
+  Target,
+  Users,
+  Wallet,
 } from "lucide-react";
-import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { NextStep, PageHeading, SectionHeading } from "@/components/workspace/headings";
-import { diagnose, formatRate, NO_DATA, sumRows, validationRules } from "@/lib/geo-calc";
-import type { PlatformRow } from "@/lib/geo-data";
-import { cloneDefaultMonitoring, useWorkspace } from "@/lib/workspace-store";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "数据诊断 · GEO 售前助手" },
+      { title: "GEO Buyer Evidence Studio · AI 售前研究与决策工作台" },
       {
         name: "description",
-        content: "查看客户的 ChatGPT 与 Google AI 搜索监测数据，计算品牌与竞品提及率，开展 GEO 售前诊断。",
+        content: "面向 GEO 营销服务商的 AI 售前研究与决策工作台：客户研究、买家行为证据分析，为售前判断和客户决策提供依据。",
       },
-      { property: "og:title", content: "数据诊断 · GEO 售前助手" },
-      {
-        property: "og:description",
-        content: "ChatGPT 与 Google AI 品牌提及率诊断，展示分子、分母与校验规则。",
-      },
+      { property: "og:title", content: "GEO Buyer Evidence Studio" },
+      { property: "og:description", content: "用证据支撑 GEO 售前判断：数据诊断、买家证据分级、报价与客户方案联动。" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: DiagnosisPage,
+  component: LandingPage,
 });
 
-const FIELDS: { key: keyof Omit<PlatformRow, "platform">; label: string }[] = [
-  { key: "queries", label: "发起查询" },
-  { key: "answers", label: "有效回答" },
-  { key: "brand", label: "本品牌提及" },
-  { key: "competitor", label: "竞品 A 提及" },
+const PROBLEMS = [
+  { icon: CircleHelp, title: "信息不充分", text: "客户在 ChatGPT、Google AI 中的可见度缺少量化数据，售前沟通只能凭印象。" },
+  { icon: Users, title: "买家需求缺乏验证", text: "“目标采购人群在用 AI 找供应商”往往只是假设，没有区分直接与间接证据。" },
+  { icon: ShieldAlert, title: "销售判断缺少证据", text: "报价和方案与诊断数据脱节，客户难以信任结论，签约决策被拖慢。" },
 ];
 
-function rateNote(mentions: number, answers: number, rate: number | null, hasErrors: boolean) {
-  if (rate !== null) return `${mentions}/${answers}=${formatRate(rate)}`;
-  return hasErrors ? "数据异常，暂不计算" : `有效回答为 0，${NO_DATA}`;
-}
+const CAPABILITIES = [
+  { icon: BarChart3, to: "/diagnosis", title: "AI 搜索数据诊断", text: "按平台计算本品牌与竞品提及率，展示分子分母并执行数据校验。" },
+  { icon: SearchCheck, to: "/research", title: "买家证据分级", text: "新增、编辑、删除证据，标记直接证据、间接证据与证据缺口。" },
+  { icon: Wallet, to: "/quotation", title: "服务报价测算", text: "按场景、语种、周期自动计算内容页数、内容与监测费用。" },
+  { icon: FileText, to: "/proposal", title: "客户方案生成", text: "汇总诊断、证据与报价，一键复制、导出或打印完整方案。" },
+] as const;
 
-function DiagnosisPage() {
-  const { project, monitoring, setMonitoring } = useWorkspace();
-  const [editing, setEditing] = useState(false);
-  const result = diagnose(monitoring);
-  const rules = validationRules(monitoring);
-  const total = sumRows(monitoring);
-  const [a, b] = monitoring;
+const STEPS = [
+  { icon: Target, title: "研究目标输入", text: "明确客户行业、目标市场与目标买家" },
+  { icon: ClipboardCheck, title: "证据收集", text: "录入监测数据与公开研究来源" },
+  { icon: Scale, title: "证据评估", text: "区分直接、间接证据，标出缺口" },
+  { icon: FileText, title: "研究结论输出", text: "形成判断、局限与客户方案" },
+];
 
-  const updateCell = (index: number, key: keyof Omit<PlatformRow, "platform">, raw: string) => {
-    const value = raw === "" ? Number.NaN : Number(raw);
-    setMonitoring(monitoring.map((r, i) => (i === index ? { ...r, [key]: value } : r)));
-  };
-
-  const exportCsv = () => {
-    const csv =
-      "\ufeff平台,发起查询,有效回答,本品牌提及,竞品A提及,本品牌提及率,竞品A提及率\n" +
-      [...result.platforms, result.overall]
-        .map((r) =>
-          [r.platform, r.queries, r.answers, r.brand, r.competitor, formatRate(r.brandRate), formatRate(r.competitorRate)].join(","),
-        )
-        .join("\n");
-    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `${project}-监测数据.csv`;
-    link.click();
-    URL.revokeObjectURL(url);
-  };
-
-  const maxMention = Math.max(100, ...monitoring.flatMap((r) => [r.brand, r.competitor]).filter(Number.isFinite));
-  const scale = Math.ceil(maxMention / 25) * 25;
-  const pct = (v: number) => `${Math.min(100, Math.max(0, Number.isFinite(v) ? (v / scale) * 100 : 0))}%`;
-
-  const metrics = [
-    { label: "发起查询", value: total.queries, unit: "次", note: monitoring.map((r) => `${r.platform} ${r.queries}`).join(" · "), icon: Search },
-    { label: "有效回答", value: total.answers, unit: "条", note: monitoring.map((r) => `${r.platform} ${r.answers}`).join(" · "), icon: MessageSquare },
-    { label: "本品牌提及", value: total.brand, unit: "次", note: monitoring.map((r) => `${r.platform} ${r.brand}`).join(" · "), icon: ScanLine },
-    { label: "竞品 A 提及", value: total.competitor, unit: "次", note: monitoring.map((r) => `${r.platform} ${r.competitor}`).join(" · "), icon: Layers },
-  ];
-
+function LandingPage() {
   return (
-    <>
-      <PageHeading
-        label="DATA DIAGNOSIS"
-        title="数据诊断"
-        description="从 AI 搜索表现出发，了解客户品牌在目标市场的可见度。"
-        action={
-          <Button variant="outline" onClick={exportCsv}>
-            <ArrowDownToLine /> 导出监测数据
-          </Button>
-        }
-      />
-
-      <section className="info-band" aria-label="客户信息">
-        {[
-          { icon: Building2, label: "所属行业", value: "工业设备" },
-          { icon: Earth, label: "目标市场", value: "美国" },
-          { icon: Package, label: "核心产品", value: "集装箱篷房" },
-          { icon: Info, label: "目标客户", value: "工厂、仓库、设备租赁公司采购负责人" },
-        ].map((item) => (
-          <div className="info-item" key={item.label}>
-            <span>
-              <item.icon size={13} />
-              {item.label}
+    <div className="min-h-screen overflow-x-hidden bg-background text-foreground">
+      <header className="sticky top-0 z-20 border-b border-border bg-background/85 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
+          <Link to="/" className="flex items-center gap-2.5 font-semibold">
+            <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground">
+              <Layers size={18} />
             </span>
-            <strong>{item.value}</strong>
+            <span className="hidden sm:inline">GEO Buyer Evidence Studio</span>
+            <span className="sm:hidden">GEO BES</span>
+          </Link>
+          <nav className="flex items-center gap-1 text-sm">
+            <a href="#workflow" className="hidden px-3 py-2 text-muted-foreground hover:text-foreground md:inline">工作流程</a>
+            <a href="#demo" className="hidden px-3 py-2 text-muted-foreground hover:text-foreground md:inline">Live Demo</a>
+            <Button size="sm" asChild>
+              <Link to="/research">进入工作台 <ArrowRight /></Link>
+            </Button>
+          </nav>
+        </div>
+      </header>
+
+      <section className="relative overflow-hidden border-b border-border">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 opacity-60"
+          style={{
+            backgroundImage:
+              "linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px)",
+            backgroundSize: "48px 48px",
+            maskImage: "radial-gradient(ellipse at 50% 0%, black 30%, transparent 75%)",
+          }}
+        />
+        <div className="relative mx-auto grid max-w-6xl gap-12 px-5 py-16 md:py-24 lg:grid-cols-[1.1fr_1fr] lg:items-center [&>*]:min-w-0">
+          <div>
+            <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
+              <span className="size-1.5 rounded-full bg-primary" /> 面向 GEO 营销服务商
+            </span>
+            <h1 className="mt-6 text-4xl font-semibold leading-[1.1] tracking-tight md:text-6xl">
+              GEO Buyer
+              <br />
+              <span className="text-primary">Evidence Studio</span>
+            </h1>
+            <p className="mt-5 text-lg font-medium md:text-xl">AI 售前研究与决策工作台</p>
+            <p className="mt-3 max-w-xl leading-7 text-muted-foreground">
+              通过客户研究与买家行为证据分析，为每一次售前判断和客户决策提供可追溯的依据。
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Button size="lg" asChild>
+                <Link to="/research">进入工作台 <ArrowRight /></Link>
+              </Button>
+              <Button size="lg" variant="outline" asChild>
+                <a href="#workflow">了解工作流程</a>
+              </Button>
+            </div>
           </div>
-        ))}
+
+          <div className="rounded-2xl border border-border bg-card p-5 shadow-xl shadow-primary/5">
+            <div className="flex items-center justify-between text-xs text-muted-foreground">
+              <span>证据评估 · 演示项目</span>
+              <span className="rounded-md bg-accent px-2 py-0.5 text-accent-foreground">实时联动</span>
+            </div>
+            <div className="mt-4 space-y-2.5">
+              {[
+                { tag: "间接证据", tone: "bg-accent text-primary", title: "Google × National Research Group 买家研究" },
+                { tag: "证据缺口", tone: "bg-muted text-muted-foreground", title: "40–60 岁工业采购人群 AI 使用情况" },
+                { tag: "证据缺口", tone: "bg-muted text-muted-foreground", title: "集装箱篷房实际采购行为" },
+              ].map((r) => (
+                <div key={r.title} className="flex items-center gap-3 rounded-lg border border-border p-3">
+                  <span className={`shrink-0 rounded px-2 py-0.5 text-xs font-medium ${r.tone}`}>{r.tag}</span>
+                  <span className="truncate text-sm">{r.title}</span>
+                </div>
+              ))}
+            </div>
+            <div className="mt-4 grid grid-cols-3 gap-2 text-center">
+              {[
+                ["2", "AI 平台"],
+                ["3", "证据类型"],
+                ["4", "联动模块"],
+              ].map(([v, l]) => (
+                <div key={l} className="rounded-lg bg-muted p-3">
+                  <div className="text-xl font-semibold">{v}</div>
+                  <div className="text-xs text-muted-foreground">{l}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
       </section>
 
-      <SectionHeading
-        title="监测概览"
-        extra={
-          <span className="section-extra">
-            <span className="status-dot" />
-            模拟数据<span>·</span>
-            {monitoring.length} 个 AI 搜索平台
-          </span>
-        }
-      />
-      <div className="metric-grid">
-        {metrics.map((m) => (
-          <article className="metric" key={m.label}>
-            <div className="metric-label">
-              {m.label}
-              <m.icon />
-            </div>
-            <div className="metric-value">
-              {Number.isFinite(m.value) ? m.value : "—"}
-              <span>{m.unit}</span>
-            </div>
-            <div className="metric-bottom">
-              <span className="metric-dot" />
-              {m.note}
-            </div>
-          </article>
-        ))}
-      </div>
-
-      <section className="mention-analysis" aria-label="品牌提及率分析">
-        <SectionHeading
-          title="品牌提及率分析"
-          extra={
-            <span className={`section-extra ${result.errors.length ? "text-destructive" : "text-success"}`}>
-              {result.errors.length ? <TriangleAlert size={13} /> : <CircleCheck size={13} />}
-              {result.errors.length ? "数据校验未通过" : "数据校验通过"}
-            </span>
-          }
-        />
-        <div className="mention-grid">
-          {[...result.platforms, result.overall].map((r, i) => (
-            <article
-              key={r.platform}
-              className={`mention-card ${i === result.platforms.length ? "mention-overall" : ""}`}
-            >
-              <div className="mention-card-heading">
-                <h3>{r.platform}</h3>
-                <span>{Number.isFinite(r.answers) ? r.answers : "—"} 条有效回答</span>
-              </div>
-              <div className="mention-rates">
-                <div>
-                  <span className="mention-label">
-                    <i className="legend-dot" />
-                    本品牌
-                  </span>
-                  <strong className="text-primary">{formatRate(r.brandRate)}</strong>
-                  <p>{rateNote(r.brand, r.answers, r.brandRate, r.errors.length > 0)}</p>
-                </div>
-                <div>
-                  <span className="mention-label">
-                    <i className="legend-dot competitor" />
-                    竞品 A
-                  </span>
-                  <strong>{formatRate(r.competitorRate)}</strong>
-                  <p>{rateNote(r.competitor, r.answers, r.competitorRate, r.errors.length > 0)}</p>
-                </div>
-              </div>
+      <section className="mx-auto max-w-6xl px-5 py-16 md:py-20">
+        <SectionTitle eyebrow="WHY" title="GEO 售前决策的三个难题" />
+        <div className="mt-10 grid gap-4 md:grid-cols-3">
+          {PROBLEMS.map((p) => (
+            <article key={p.title} className="rounded-xl border border-border bg-card p-6">
+              <p.icon className="text-primary" size={22} />
+              <h3 className="mt-4 font-semibold">{p.title}</h3>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">{p.text}</p>
             </article>
           ))}
         </div>
-        <p className="table-footnote">
-          <Info size={12} />
-          整体按提及数量之和 ÷ 有效回答数量之和计算，不直接平均平台百分比。
-        </p>
+      </section>
 
-        <div className="validation-rules" aria-label="数据校验规则">
-          <h3>
-            <ShieldCheck size={14} />
-            数据校验规则
-          </h3>
-          <ul>
-            {rules.map((rule, i) => (
-              <li key={rule.name} className={`validation-rule ${rule.pass ? "" : "is-failing"}`}>
-                <div className="validation-rule-head">
-                  <span className="validation-rule-index">{i + 1}</span>
-                  <strong>{rule.name}</strong>
-                  <span className={`validation-status ${rule.pass ? "text-success" : "text-destructive"}`}>
-                    {rule.pass ? <CircleCheck size={12} /> : <TriangleAlert size={12} />}
-                    {rule.pass ? "通过" : "异常"}
-                  </span>
+      <section className="border-y border-border bg-card">
+        <div className="mx-auto max-w-6xl px-5 py-16 md:py-20">
+          <SectionTitle eyebrow="CAPABILITIES" title="核心能力" />
+          <div className="mt-10 grid gap-4 sm:grid-cols-2">
+            {CAPABILITIES.map((c) => (
+              <Link
+                key={c.title}
+                to={c.to}
+                className="group flex gap-4 rounded-xl border border-border bg-background p-6 transition-colors hover:border-primary"
+              >
+                <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-accent text-primary">
+                  <c.icon size={20} />
+                </span>
+                <div>
+                  <h3 className="flex items-center gap-1.5 font-semibold">
+                    {c.title}
+                    <ArrowRight size={15} className="opacity-0 transition-opacity group-hover:opacity-100" />
+                  </h3>
+                  <p className="mt-1.5 text-sm leading-6 text-muted-foreground">{c.text}</p>
                 </div>
-                <p>{rule.description}</p>
-                <p className="validation-check">{rule.check}</p>
-                {!rule.pass && (
-                  <ul className="validation-issues" role="alert">
-                    {rule.issues.map((issue) => (
-                      <li key={issue}>{issue}</li>
-                    ))}
-                  </ul>
-                )}
-              </li>
+              </Link>
             ))}
-          </ul>
-        </div>
-
-        <div className="diagnosis-conclusions">
-          <h3>数据诊断结论</h3>
-          <ul>
-            {result.conclusions.map((c) => (
-              <li key={c}>{c}</li>
-            ))}
-          </ul>
-          <p className="diagnosis-disclaimer">
-            <Info size={14} />
-            <span>
-              监测数据只能反映当前样本中的品牌提及情况，不能直接证明实际市场份额、客户转化率或消费者采购意愿。
-            </span>
-          </p>
+          </div>
         </div>
       </section>
 
-      <div className="chart-grid">
-        <section className="panel">
-          <SectionHeading
-            title="品牌提及对比"
-            extra={
-              <div className="legend">
-                <span>
-                  <i className="legend-dot" />
-                  本品牌
-                </span>
-                <span>
-                  <i className="legend-dot competitor" />
-                  竞品 A
-                </span>
-              </div>
-            }
-          />
-          <div
-            className="bar-chart"
-            aria-label={monitoring.map((r) => `${r.platform} 本品牌${r.brand}次，竞品${r.competitor}次`).join("；")}
-          >
-            <div className="axis-labels">
-              {[4, 3, 2, 1, 0].map((s) => (
-                <span key={s}>{(scale / 4) * s}</span>
-              ))}
-            </div>
-            <div className="bar-plot">
-              {monitoring.map((r) => (
-                <div className="bar-group" key={r.platform}>
-                  <div className="bar" style={{ height: pct(r.brand) }}>
-                    <span>{Number.isFinite(r.brand) ? r.brand : "—"}</span>
-                  </div>
-                  <div className="bar competitor" style={{ height: pct(r.competitor) }}>
-                    <span>{Number.isFinite(r.competitor) ? r.competitor : "—"}</span>
-                  </div>
-                  <span className="bar-label">{r.platform}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-          <div className="chart-caption">
-            <Info size={12} />
-            提及次数 · 按 AI 搜索平台分组展示
-          </div>
-        </section>
-
-        <section className="panel">
-          <SectionHeading
-            title="查询与回答分布"
-            extra={<span className="section-extra">有效回答 / 发起查询</span>}
-          />
-          <div className="answer-rows">
-            {monitoring.map((r, i) => {
-              const fill = r.queries > 0 && Number.isFinite(r.answers) ? Math.min(100, (r.answers / r.queries) * 100) : 0;
-              return (
-                <div key={r.platform}>
-                  <div className="answer-row-title">
-                    <div className="platform-name">
-                      <span className={`platform-mark ${i === 0 ? "chat" : "google"}`}>
-                        {i === 0 ? <ScanLine size={17} /> : "G"}
-                      </span>
-                      {r.platform}
-                    </div>
-                    <span className="answer-count">
-                      <strong>{r.answers}</strong> / {r.queries}
-                    </span>
-                  </div>
-                  <div className="answer-track">
-                    <div className={`answer-fill ${i === 1 ? "google" : ""}`} style={{ width: `${fill}%` }} />
-                  </div>
-                  <div className="answer-sub">
-                    <span>有效回答 {r.answers} 条</span>
-                    <span>发起查询 {r.queries} 次</span>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-          <div className="chart-caption">
-            <Info size={12} />
-            {a && b && a.answers === b.answers
-              ? `各平台有效回答数均为 ${a.answers} 条`
-              : "失败、超时或空回答不计入有效回答"}
-          </div>
-        </section>
-      </div>
-
-      <section className="data-section">
-        <SectionHeading
-          title="平台监测明细"
-          extra={
-            <div className="section-actions">
-              <span className="section-extra">数据来源：演示样例</span>
-              {editing && (
-                <Button variant="outline" size="sm" onClick={() => setMonitoring(cloneDefaultMonitoring())}>
-                  <RotateCcw /> 恢复默认
-                </Button>
+      <section id="workflow" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-16 md:py-20">
+        <SectionTitle eyebrow="WORKFLOW" title="从研究目标到研究结论" />
+        <ol className="mt-10 grid gap-4 md:grid-cols-4">
+          {STEPS.map((s, i) => (
+            <li key={s.title} className="relative rounded-xl border border-border bg-card p-6">
+              <span className="text-xs font-semibold text-primary">0{i + 1}</span>
+              <s.icon className="mt-3" size={22} />
+              <h3 className="mt-3 font-semibold">{s.title}</h3>
+              <p className="mt-1.5 text-sm leading-6 text-muted-foreground">{s.text}</p>
+              {i < STEPS.length - 1 && (
+                <ArrowRight
+                  aria-hidden
+                  size={18}
+                  className="absolute -right-3.5 top-1/2 z-10 hidden -translate-y-1/2 rounded-full border border-border bg-background p-0.5 text-primary md:block"
+                />
               )}
-              <Button variant={editing ? "default" : "outline"} size="sm" onClick={() => setEditing(!editing)}>
-                {editing ? <Check /> : <Pencil />}
-                {editing ? "完成编辑" : "编辑数据"}
-              </Button>
-            </div>
-          }
-        />
-        <div className="table-wrap">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>AI 搜索平台</th>
-                {FIELDS.map((f) => (
-                  <th key={f.key}>{f.label}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {monitoring.map((r, i) => (
-                <tr key={r.platform}>
-                  <td>
-                    <span className="platform-name">
-                      <span className={`platform-mark ${i === 0 ? "chat" : "google"}`}>
-                        {i === 0 ? <ScanLine size={16} /> : "G"}
-                      </span>
-                      {r.platform}
-                    </span>
-                  </td>
-                  {FIELDS.map((f) => (
-                    <td key={f.key} className={f.key === "brand" && !editing ? "highlight" : undefined}>
-                      {editing ? (
-                        <input
-                          className="cell-input"
-                          type="number"
-                          min={0}
-                          step={1}
-                          aria-label={`${r.platform} ${f.label}`}
-                          aria-invalid={(result.platforms[i]?.errors.length ?? 0) > 0}
-                          value={Number.isNaN(r[f.key]) ? "" : r[f.key]}
-                          onChange={(e) => updateCell(i, f.key, e.target.value)}
-                        />
-                      ) : (
-                        r[f.key]
-                      )}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p className="table-footnote">
-          <Info size={12} />
-          当前数据为模拟监测样例，仅供售前演示使用。修改后，提及率、图表、诊断结论及客户方案同步更新。
-        </p>
+            </li>
+          ))}
+        </ol>
       </section>
 
-      <NextStep
-        to="/research"
-        title="下一步，补充买家调研证据"
-        subtitle="结合目标客户的真实采购需求，为后续服务方案提供依据。"
-      />
-    </>
+      <section id="demo" className="mx-auto max-w-6xl scroll-mt-20 px-5 pb-20">
+        <div className="flex flex-col items-start justify-between gap-6 rounded-2xl bg-primary p-8 text-primary-foreground md:flex-row md:items-center md:p-12">
+          <div>
+            <span className="text-xs font-semibold tracking-widest opacity-80">LIVE DEMO</span>
+            <h2 className="mt-2 text-2xl font-semibold md:text-3xl">打开演示项目，亲手评估一条证据</h2>
+            <p className="mt-2 max-w-xl opacity-85">预置美国集装箱篷房演示数据，新增或编辑证据后，客户方案同步更新。</p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Button size="lg" variant="secondary" asChild>
+              <Link to="/research">进入买家调研 <ArrowRight /></Link>
+            </Button>
+            <Button size="lg" variant="outline" className="border-primary-foreground/40 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground" asChild>
+              <Link to="/proposal">查看客户方案</Link>
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      <footer className="border-t border-border">
+        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-6 text-sm text-muted-foreground sm:flex-row sm:justify-between">
+          <span>GEO Buyer Evidence Studio</span>
+          <span>演示版本 · 数据为模拟样例</span>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+function SectionTitle({ eyebrow, title }: { eyebrow: string; title: string }) {
+  return (
+    <div>
+      <span className="text-xs font-semibold tracking-widest text-primary">{eyebrow}</span>
+      <h2 className="mt-2 text-2xl font-semibold tracking-tight md:text-3xl">{title}</h2>
+    </div>
   );
 }

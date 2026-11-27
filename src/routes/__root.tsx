@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -125,14 +126,19 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const isLanding = useRouterState({ select: (st) => st.location.pathname === "/" });
 
   return (
     <QueryClientProvider client={queryClient}>
       <WorkspaceProvider>
-        <WorkspaceShell>
-          {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+        {isLanding ? (
           <Outlet />
-        </WorkspaceShell>
+        ) : (
+          <WorkspaceShell>
+            {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+            <Outlet />
+          </WorkspaceShell>
+        )}
         <Toaster position="top-center" />
       </WorkspaceProvider>
     </QueryClientProvider>
