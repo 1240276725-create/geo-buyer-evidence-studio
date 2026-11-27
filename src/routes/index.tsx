@@ -19,13 +19,13 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "GEO Buyer Evidence Studio · AI 售前研究与决策工作台" },
+      { title: "AI Brand Intelligence Studio · AI 品牌竞争力研究工作台" },
       {
         name: "description",
-        content: "面向 GEO 营销服务商的 AI 售前研究与决策工作台：客户研究、买家行为证据分析，为售前判断和客户决策提供依据。",
+        content: "面向企业品牌方、供应商及 B2B 商业主体的 AI 品牌竞争力研究与 GEO 服务决策平台。",
       },
-      { property: "og:title", content: "GEO Buyer Evidence Studio" },
-      { property: "og:description", content: "用证据支撑 GEO 售前判断：数据诊断、买家证据分级、报价与客户方案联动。" },
+      { property: "og:title", content: "AI Brand Intelligence Studio" },
+      { property: "og:description", content: "数据诊断 → 买家调研证据核验 → 服务报价 → 客户方案，四模块闭环。" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -40,10 +40,10 @@ const PROBLEMS = [
 ];
 
 const CAPABILITIES = [
-  { icon: BarChart3, to: "/diagnosis", title: "AI 搜索数据诊断", text: "按平台计算本品牌与竞品提及率，展示分子分母并执行数据校验。" },
-  { icon: SearchCheck, to: "/research", title: "买家证据分级", text: "新增、编辑、删除证据，标记直接证据、间接证据与证据缺口。" },
-  { icon: Wallet, to: "/quotation", title: "服务报价测算", text: "按场景、语种、周期自动计算内容页数、内容与监测费用。" },
-  { icon: FileText, to: "/proposal", title: "客户方案生成", text: "汇总诊断、证据与报价，一键复制、导出或打印完整方案。" },
+  { icon: BarChart3, to: "/diagnosis", title: "AI 搜索数据诊断", text: "提及、推荐、引用率对比，展示测试问题与原始回答，输出待核验命题。" },
+  { icon: SearchCheck, to: "/research", title: "买家证据分级", text: "承接诊断命题，采集并分类证据，标注核验状态，生成核验总结。" },
+  { icon: Wallet, to: "/quotation", title: "服务报价测算", text: "服务产品库按结果推荐服务，固定价格规则自动计算报价。" },
+  { icon: FileText, to: "/proposal", title: "客户方案生成", text: "十章节执行方案：背景、诊断、目标、策略、计划、预算，可复制与导出。" },
 ] as const;
 
 const STEPS = [
@@ -62,14 +62,14 @@ function LandingPage() {
             <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground">
               <Layers size={18} />
             </span>
-            <span className="hidden sm:inline">GEO Buyer Evidence Studio</span>
-            <span className="sm:hidden">GEO BES</span>
+            <span className="hidden sm:inline">AI Brand Intelligence Studio</span>
+            <span className="sm:hidden">AI BIS</span>
           </Link>
           <nav className="flex items-center gap-1 text-sm">
             <a href="#workflow" className="hidden px-3 py-2 text-muted-foreground hover:text-foreground md:inline">工作流程</a>
             <a href="#demo" className="hidden px-3 py-2 text-muted-foreground hover:text-foreground md:inline">Live Demo</a>
             <Button size="sm" asChild>
-              <Link to="/research">进入工作台 <ArrowRight /></Link>
+              <Link to="/dashboard">进入工作台 <ArrowRight /></Link>
             </Button>
           </nav>
         </div>
@@ -89,20 +89,20 @@ function LandingPage() {
         <div className="relative mx-auto grid max-w-6xl gap-12 px-5 py-16 md:py-24 lg:grid-cols-[1.1fr_1fr] lg:items-center [&>*]:min-w-0">
           <div>
             <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
-              <span className="size-1.5 rounded-full bg-primary" /> 面向 GEO 营销服务商
+              <span className="size-1.5 rounded-full bg-primary" /> 面向企业品牌方、供应商及 B2B 商业主体
             </span>
             <h1 className="mt-6 text-4xl font-semibold leading-[1.1] tracking-tight md:text-6xl">
-              GEO Buyer
+              AI Brand
               <br />
-              <span className="text-primary">Evidence Studio</span>
+              <span className="text-primary">Intelligence Studio</span>
             </h1>
-            <p className="mt-5 text-lg font-medium md:text-xl">AI 售前研究与决策工作台</p>
+            <p className="mt-5 text-lg font-medium md:text-xl">AI 品牌竞争力研究与 GEO 服务决策平台</p>
             <p className="mt-3 max-w-xl leading-7 text-muted-foreground">
-              通过客户研究与买家行为证据分析，为每一次售前判断和客户决策提供可追溯的依据。
+              诊断品牌在 AI 搜索中的表现，用可追溯的证据核验发现，再据此确定服务、报价与执行方案。
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button size="lg" asChild>
-                <Link to="/research">进入工作台 <ArrowRight /></Link>
+                <Link to="/dashboard">进入工作台 <ArrowRight /></Link>
               </Button>
               <Button size="lg" variant="outline" asChild>
                 <a href="#workflow">了解工作流程</a>
@@ -223,7 +223,7 @@ function LandingPage() {
 
       <footer className="border-t border-border">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-6 text-sm text-muted-foreground sm:flex-row sm:justify-between">
-          <span>GEO Buyer Evidence Studio</span>
+          <span>AI Brand Intelligence Studio</span>
           <span>演示版本 · 数据为模拟样例</span>
         </div>
       </footer>

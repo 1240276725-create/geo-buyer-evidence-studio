@@ -7,6 +7,9 @@ import {
   ChevronRight,
   CircleHelp,
   FileText,
+  History,
+  LayoutDashboard,
+  Settings,
   Layers,
   PanelLeft,
   Users,
@@ -20,10 +23,13 @@ import { Input } from "@/components/ui/input";
 import { useWorkspace } from "@/lib/workspace-store";
 
 const NAV = [
+  { path: "/dashboard", label: "项目总览", icon: LayoutDashboard, step: "" },
   { path: "/diagnosis", label: "数据诊断", icon: BarChart3, step: "01" },
   { path: "/research", label: "买家调研", icon: Users, step: "02" },
   { path: "/quotation", label: "服务报价", icon: Wallet, step: "03" },
   { path: "/proposal", label: "客户方案", icon: FileText, step: "04" },
+  { path: "/history", label: "历史研究项目", icon: History, step: "" },
+  { path: "/settings", label: "企业资料与设置", icon: Settings, step: "" },
 ] as const;
 
 export function WorkspaceShell({ children }: { children: ReactNode }) {
@@ -47,11 +53,11 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
             <Layers size={23} />
           </span>
           <span className="brand-name">
-            GEO<span>售前助手</span>
+            BrandIQ<span>Studio</span>
           </span>
         </Link>
         <div className="workspace-label">
-          <span>销售工作台</span>
+          <span>研究工作台</span>
           <span className="small-tag">DEMO</span>
         </div>
         <nav className="nav-list">
@@ -112,7 +118,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
             >
               <PanelLeft size={18} />
             </Button>
-            <span>售前工作台</span>
+            <span>AI Brand Intelligence Studio</span>
             <ChevronRight size={14} />
             <strong>{current.label}</strong>
           </div>
@@ -127,7 +133,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
         </header>
         <main className="page-content">{children}</main>
         <footer className="workspace-footer">
-          <span>GEO 售前助手</span>
+          <span>AI Brand Intelligence Studio</span>
           <span>
             <span className="status-dot" /> 演示工作空间 <span className="footer-divider">/</span> v0.1
           </span>
@@ -177,7 +183,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
             ) : (
               <>
                 <p className="text-muted-foreground leading-7">
-                  当前为模拟数据演示版本。四个模块共用同一份数据：修改监测数据、调研证据或报价参数后，客户方案会自动同步。录入内容仅在本次访问中保留，刷新页面后恢复默认数据。
+                  当前为模拟数据演示版本。四个模块共用同一份数据：诊断生成待核验命题，调研核验证据，报价按固定规则计算，客户方案自动同步。Agent 执行过程均为模拟展示。录入内容仅在本次访问中保留，刷新页面后恢复默认数据。
                 </p>
                 <Button className="mt-5" onClick={() => setDialog(null)}>
                   知道了

@@ -1,23 +1,25 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Minus, Plus, RotateCcw } from "lucide-react";
+import { Bot, Minus, Plus, RotateCcw } from "lucide-react";
+import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NextStep, PageHeading, SectionHeading } from "@/components/workspace/headings";
 import { QuoteDetails } from "@/components/workspace/QuoteDetails";
-import { calcQuote, formatYuan, toCount } from "@/lib/geo-calc";
-import { CONTENT_MONTH_OPTIONS, LANGUAGE_OPTIONS, PR_OPTIONS, type PrStatus } from "@/lib/geo-data";
+import { AgentRunDialog } from "@/components/workspace/AgentRunDialog";
+import { calcQuote, formatYuan, recommendServices, toCount } from "@/lib/geo-calc";
+import { CONTENT_MONTH_OPTIONS, LANGUAGE_OPTIONS, PR_OPTIONS, SERVICE_CATALOG, type PrStatus, type QuoteServiceKey } from "@/lib/geo-data";
 import { cloneDefaultQuote, useWorkspace } from "@/lib/workspace-store";
 
 export const Route = createFileRoute("/quotation")({
   head: () => ({
     meta: [
-      { title: "服务报价 · GEO 售前助手" },
+      { title: "服务报价 · AI Brand Intelligence Studio" },
       {
         name: "description",
         content: "配置采购场景、语种、内容覆盖周期与监测周期，自动计算 GEO 服务报价。",
       },
-      { property: "og:title", content: "服务报价 · GEO 售前助手" },
+      { property: "og:title", content: "服务报价 · AI Brand Intelligence Studio" },
       { property: "og:description", content: "按场景 × 语种自动计算内容页数、内容费用与监测费用。" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -51,19 +53,33 @@ function Stepper({
 }
 
 function QuotationPage() {
-  const { config, setConfig } = useWorkspace();
+  const { config, setConfig, monitoring, evidence } = useWorkspace();
   const q = calcQuote(config);
+  const [agentOpen, setAgentOpen] = useState(false);
+  const recs = recommendServices(monitoring, evidence, config);
+  const toggle = (key: QuoteServiceKey, on: boolean) =>
+    setConfig({
+      ...config,
+      selectedServices: on
+        ? SERVICE_CATALOG.map((s) => s.key).filter((k) => k === key || config.selectedServices.includes(k))
+        : config.selectedServices.filter((k) => k !== key),
+    });
 
   return (
     <>
       <PageHeading
-        label="SERVICE QUOTATION"
+        label="03 · SERVICE QUOTATION"
         title="服务报价"
-        description="明确客户的服务需求，为报价与交付范围建立统一口径。"
+        description="根据诊断差距与证据缺口推荐服务组合，按预设演示价格和固定规则计算报价，不由 AI 生成价格。"
         action={
-          <Button variant="outline" onClick={() => setConfig(cloneDefaultQuote())}>
-            <RotateCcw /> 恢复默认
-          </Button>
+          <div className="page-actions">
+            <Button variant="outline" onClick={() => setAgentOpen(true)}>
+              <Bot /> Quotation Agent
+            </Button>
+            <Button variant="outline" onClick={() => setConfig(cloneDefaultQuote())}>
+              <RotateCcw /> 恢复默认
+            </Button>
+          </div>
         }
       />
       <SectionHeading title="需求配置" extra={<span className="pending-tag">需求草稿</span>} />
@@ -165,12 +181,63 @@ function QuotationPage() {
         </aside>
       </div>
 
+      <SectionHeading title="服务产品库" subtitle="勾选服务项目；推荐理由来自前两个模块的结果" extra={<span className="pending-tag">演示价格</span>} />
+      <div className="service-grid">
+        {SERVICE_CATALOG.map((s) => {
+          const on = config.selectedServices.includes(s.key);
+          const rec = recs.find((r) => r.key === s.key);
+          const line = q.lines.find((l) => l.key === s.key);
+          const qtyKey = s.key === "diagnosis" || s.key === "knowledge" || s.key === "thirdParty" ? s.key : null;
+          return (
+            <article className={`service-card ${on ? "is-selected" : ""}`} key={s.key} data-testid={`service-${s.key}`}>
+              <label className="service-head">
+                <input type="checkbox" checked={on} onChange={(e) => toggle(s.key, e.target.checked)} aria-label={`选择${s.name}`} />
+                <strong>{s.name}</strong>
+                {rec && <span className="status-badge supported">推荐</span>}
+              </label>
+              <p>{s.description}</p>
+              {rec && <p className="service-reason">{rec.reason}</p>}
+              <dl className="service-kv">
+                <dt>交付</dt><dd>{s.delivery}</dd>
+                <dt>验收</dt><dd>{s.acceptance}</dd>
+                <dt>周期</dt><dd>{s.duration}</dd>
+                <dt>单价</dt><dd>{formatYuan(s.unitPrice)} / {s.unit}</dd>
+              </dl>
+              {qtyKey ? (
+                <div className="service-qty">
+                  <span className="field-label">数量（{s.unit}）</span>
+                  <Stepper
+                    id={`qty-${s.key}`}
+                    label={`${s.name}数量`}
+                    value={config.serviceQuantities[qtyKey]}
+                    onChange={(v) => setConfig({ ...config, serviceQuantities: { ...config.serviceQuantities, [qtyKey]: v } })}
+                  />
+                </div>
+              ) : (
+                <p className="field-description">数量由上方{s.key === "content" ? "场景 × 语种" : "监测周期"}决定</p>
+              )}
+              <div className="service-total">
+                <span>{on ? "小计" : "未选择"}</span>
+                <strong>{line ? formatYuan(line.amount) : "—"}</strong>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
       <section className="quotation-details">
         <SectionHeading title="报价明细" />
         <QuoteDetails config={config} />
       </section>
 
-      <NextStep to="/proposal" title="下一步，查看客户方案" subtitle="将客户现状、调研证据和服务配置汇总为方案草稿。" />
+      {agentOpen && (
+        <AgentRunDialog
+          kind="quotation"
+          onClose={() => setAgentOpen(false)}
+          summary={`演示结果：按规则推荐 ${recs.length} 项服务，已选 ${q.lines.length} 项，已确认小计 ${formatYuan(q.subtotal)}。价格来自固定价目表。`}
+        />
+      )}
+      <NextStep to="/proposal" title="下一步：客户方案" subtitle="将客户现状、调研证据和服务配置汇总为方案草稿。" />
     </>
   );
 }

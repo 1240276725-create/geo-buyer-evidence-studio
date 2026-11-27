@@ -15,24 +15,26 @@ import {
   ShieldCheck,
   TriangleAlert,
   Check,
+  Bot,
 } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { AgentRunDialog } from "@/components/workspace/AgentRunDialog";
 import { NextStep, PageHeading, SectionHeading } from "@/components/workspace/headings";
-import { diagnose, formatRate, NO_DATA, sumRows, validationRules } from "@/lib/geo-calc";
+import { buildResearchClaims, diagnose, formatRate, NO_DATA, sumRows, validationRules } from "@/lib/geo-calc";
 import type { PlatformRow } from "@/lib/geo-data";
 import { cloneDefaultMonitoring, useWorkspace } from "@/lib/workspace-store";
 
 export const Route = createFileRoute("/diagnosis")({
   head: () => ({
     meta: [
-      { title: "数据诊断 · GEO 售前助手" },
+      { title: "数据诊断 · AI Brand Intelligence Studio" },
       {
         name: "description",
         content: "查看客户的 ChatGPT 与 Google AI 搜索监测数据，计算品牌与竞品提及率，开展 GEO 售前诊断。",
       },
-      { property: "og:title", content: "数据诊断 · GEO 售前助手" },
+      { property: "og:title", content: "数据诊断 · AI Brand Intelligence Studio" },
       {
         property: "og:description",
         content: "ChatGPT 与 Google AI 品牌提及率诊断，展示分子、分母与校验规则。",
@@ -49,6 +51,10 @@ const FIELDS: { key: keyof Omit<PlatformRow, "platform">; label: string }[] = [
   { key: "answers", label: "有效回答" },
   { key: "brand", label: "本品牌提及" },
   { key: "competitor", label: "竞品 A 提及" },
+  { key: "brandRecommended", label: "本品牌推荐" },
+  { key: "brandCited", label: "本品牌引用" },
+  { key: "competitorRecommended", label: "竞品 A 推荐" },
+  { key: "competitorCited", label: "竞品 A 引用" },
 ];
 
 function rateNote(mentions: number, answers: number, rate: number | null, hasErrors: boolean) {
@@ -57,8 +63,9 @@ function rateNote(mentions: number, answers: number, rate: number | null, hasErr
 }
 
 function DiagnosisPage() {
-  const { project, monitoring, setMonitoring } = useWorkspace();
+  const { project, monitoring, setMonitoring, answerSamples } = useWorkspace();
   const [editing, setEditing] = useState(false);
+  const [agentOpen, setAgentOpen] = useState(false);
   const result = diagnose(monitoring);
   const rules = validationRules(monitoring);
   const total = sumRows(monitoring);
@@ -99,13 +106,18 @@ function DiagnosisPage() {
   return (
     <>
       <PageHeading
-        label="DATA DIAGNOSIS"
+        label="01 · DATA DIAGNOSIS"
         title="数据诊断"
-        description="从 AI 搜索表现出发，了解客户品牌在目标市场的可见度。"
+        description="分析品牌在 AI 搜索中的提及、推荐与引用表现，并把发现转为待核验命题交给买家调研。所有指标均为演示数据。"
         action={
-          <Button variant="outline" onClick={exportCsv}>
-            <ArrowDownToLine /> 导出监测数据
-          </Button>
+          <div className="page-actions">
+            <Button variant="outline" onClick={() => setAgentOpen(true)}>
+              <Bot /> Diagnosis Agent
+            </Button>
+            <Button variant="outline" onClick={exportCsv}>
+              <ArrowDownToLine /> 导出监测数据
+            </Button>
+          </div>
         }
       />
 
@@ -402,9 +414,85 @@ function DiagnosisPage() {
         </p>
       </section>
 
+      <section className="panel diagnosis-extra" aria-label="推荐与引用对比">
+        <SectionHeading title="提及、推荐与引用对比" subtitle="整体 = 汇总分子 / 汇总分母 · 演示数据" />
+        <div className="table-wrap">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>平台</th>
+                <th>本品牌 提及率</th>
+                <th>推荐率</th>
+                <th>引用率</th>
+                <th>竞品 A 提及率</th>
+                <th>推荐率</th>
+                <th>引用率</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[...result.platforms, result.overall].map((r) => (
+                <tr key={r.platform} data-testid={`rates-${r.platform}`}>
+                  <td>{r.platform}</td>
+                  <td>{formatRate(r.brandRate)}</td>
+                  <td>{formatRate(r.brandRecommendRate)}</td>
+                  <td>{formatRate(r.brandCitationRate)}</td>
+                  <td>{formatRate(r.competitorRate)}</td>
+                  <td>{formatRate(r.competitorRecommendRate)}</td>
+                  <td>{formatRate(r.competitorCitationRate)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="panel diagnosis-extra" aria-label="AI 原始回答样本">
+        <SectionHeading title="测试问题与 AI 原始回答" subtitle="演示采样记录，不是真实模型输出" extra={<span className="pending-tag">演示数据</span>} />
+        <div className="sample-list">
+          {answerSamples.map((s) => (
+            <article className="sample-card" key={s.id}>
+              <div className="sample-head">
+                <span className="small-tag">{s.platform}</span>
+                <span className="small-tag">{s.buyerStage}</span>
+                <span className="sample-time">{s.sampledAt}</span>
+              </div>
+              <strong>{s.question}</strong>
+              <p>{s.answer}</p>
+              <div className="sample-flags">
+                <span className={s.brandMentioned ? "on" : ""}>本品牌提及 {s.brandMentioned ? "是" : "否"}</span>
+                <span className={s.brandRecommended ? "on" : ""}>推荐 {s.brandRecommended ? "是" : "否"}</span>
+                <span className={s.brandCited ? "on" : ""}>引用 {s.brandCited ? "是" : "否"}</span>
+                <span>竞品提及 {s.competitorMentioned ? "是" : "否"}</span>
+              </div>
+              <p className="sample-note">信息准确度：{s.informationAccuracy} · 覆盖情况：{s.coverage}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="panel diagnosis-extra" aria-label="待核验问题">
+        <SectionHeading title="传递给买家调研的待核验问题" subtitle="诊断发现不等于事实结论，需在买家调研中用证据核验" />
+        <ol className="claim-list">
+          {buildResearchClaims(result).map((c) => (
+            <li key={c.id}>
+              <strong>{c.title}</strong>
+              <span>{c.detail}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {agentOpen && (
+        <AgentRunDialog
+          kind="diagnosis"
+          onClose={() => setAgentOpen(false)}
+          summary={`演示结果：整体提及率 ${formatRate(result.overall.brandRate)}，生成 ${buildResearchClaims(result).length} 个待核验命题。未调用真实 AI 平台。`}
+        />
+      )}
+
       <NextStep
         to="/research"
-        title="下一步，补充买家调研证据"
+        title="下一步：买家调研核验"
         subtitle="结合目标客户的真实采购需求，为后续服务方案提供依据。"
       />
     </>

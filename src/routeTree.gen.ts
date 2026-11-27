@@ -10,19 +10,32 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as DiagnosisRouteImport } from './routes/diagnosis'
+import { Route as HistoryRouteImport } from './routes/history'
 import { Route as ProposalRouteImport } from './routes/proposal'
 import { Route as QuotationRouteImport } from './routes/quotation'
 import { Route as ResearchRouteImport } from './routes/research'
+import { Route as SettingsRouteImport } from './routes/settings'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DiagnosisRoute = DiagnosisRouteImport.update({
   id: '/diagnosis',
   path: '/diagnosis',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HistoryRoute = HistoryRouteImport.update({
+  id: '/history',
+  path: '/history',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProposalRoute = ProposalRouteImport.update({
@@ -40,43 +53,85 @@ const ResearchRoute = ResearchRouteImport.update({
   path: '/research',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/dashboard': typeof DashboardRoute
   '/diagnosis': typeof DiagnosisRoute
+  '/history': typeof HistoryRoute
   '/proposal': typeof ProposalRoute
   '/quotation': typeof QuotationRoute
   '/research': typeof ResearchRoute
+  '/settings': typeof SettingsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/dashboard': typeof DashboardRoute
   '/diagnosis': typeof DiagnosisRoute
+  '/history': typeof HistoryRoute
   '/proposal': typeof ProposalRoute
   '/quotation': typeof QuotationRoute
   '/research': typeof ResearchRoute
+  '/settings': typeof SettingsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/dashboard': typeof DashboardRoute
   '/diagnosis': typeof DiagnosisRoute
+  '/history': typeof HistoryRoute
   '/proposal': typeof ProposalRoute
   '/quotation': typeof QuotationRoute
   '/research': typeof ResearchRoute
+  '/settings': typeof SettingsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/diagnosis' | '/proposal' | '/quotation' | '/research'
+  fullPaths:
+    | '/'
+    | '/dashboard'
+    | '/diagnosis'
+    | '/history'
+    | '/proposal'
+    | '/quotation'
+    | '/research'
+    | '/settings'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/diagnosis' | '/proposal' | '/quotation' | '/research'
-  id: '__root__' | '/' | '/diagnosis' | '/proposal' | '/quotation' | '/research'
+  to:
+    | '/'
+    | '/dashboard'
+    | '/diagnosis'
+    | '/history'
+    | '/proposal'
+    | '/quotation'
+    | '/research'
+    | '/settings'
+  id:
+    | '__root__'
+    | '/'
+    | '/dashboard'
+    | '/diagnosis'
+    | '/history'
+    | '/proposal'
+    | '/quotation'
+    | '/research'
+    | '/settings'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  DashboardRoute: typeof DashboardRoute
   DiagnosisRoute: typeof DiagnosisRoute
+  HistoryRoute: typeof HistoryRoute
   ProposalRoute: typeof ProposalRoute
   QuotationRoute: typeof QuotationRoute
   ResearchRoute: typeof ResearchRoute
+  SettingsRoute: typeof SettingsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -88,11 +143,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/diagnosis': {
       id: '/diagnosis'
       path: '/diagnosis'
       fullPath: '/diagnosis'
       preLoaderRoute: typeof DiagnosisRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/history': {
+      id: '/history'
+      path: '/history'
+      fullPath: '/history'
+      preLoaderRoute: typeof HistoryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/proposal': {
@@ -116,15 +185,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResearchRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  DashboardRoute: DashboardRoute,
   DiagnosisRoute: DiagnosisRoute,
+  HistoryRoute: HistoryRoute,
   ProposalRoute: ProposalRoute,
   QuotationRoute: QuotationRoute,
   ResearchRoute: ResearchRoute,
+  SettingsRoute: SettingsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

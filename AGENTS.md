@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- All module data lives in `src/lib/workspace-store.tsx` (in-memory, demo defaults on refresh); why: one source keeps diagnosis, research, quotation and proposal in sync.
+- Prices and metrics come only from deterministic functions in `src/lib/geo-calc.ts`; why: no AI-invented prices or numbers.
+- The proposal page, copy text and HTML export all render from the section model in `src/lib/proposal.ts`; why: the three outputs can never diverge.
+- Evidence rules (AI-metric claims need raw AI answers as direct evidence; indirect evidence never "supported") live in `evidenceRuleError`; why: industry reports must not prove brand AI metrics.
+- Agents are simulated UI (`AgentRunDialog`) and must be labelled as such; why: no real search or model calls exist.

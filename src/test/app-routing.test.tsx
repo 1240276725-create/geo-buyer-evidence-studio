@@ -18,7 +18,7 @@ describe("App routing", () => {
   it("keeps the workspace pages at their own addresses", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     expect(router.matchRoutes("/").at(-1)?.routeId).toBe("/");
-    for (const path of ["/diagnosis", "/research", "/quotation", "/proposal"]) {
+    for (const path of ["/dashboard", "/diagnosis", "/research", "/quotation", "/proposal", "/history", "/settings"]) {
       expect(router.matchRoutes(path).at(-1)?.routeId).toBe(path);
     }
   });

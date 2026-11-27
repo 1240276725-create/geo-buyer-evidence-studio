@@ -1,7 +1,7 @@
-import { calcQuote, formatYuan, PRICE_PER_PAGE, PRICE_PER_WEEK } from "@/lib/geo-calc";
+import { calcQuote, formatYuan } from "@/lib/geo-calc";
 import type { QuoteConfig } from "@/lib/geo-data";
 
-/** One price table for both the quotation page and the proposal, so amounts can never diverge. */
+/** One price table for the quotation page, so amounts never diverge from the proposal budget. */
 export function QuoteDetails({ config }: { config: QuoteConfig }) {
   const q = calcQuote(config);
   return (
@@ -17,20 +17,24 @@ export function QuoteDetails({ config }: { config: QuoteConfig }) {
             </tr>
           </thead>
           <tbody>
-            <tr>
-              <td>内容建设</td>
-              <td>
-                {q.scenes} 个场景 × {q.languageCount} 个语种 = {q.pages} 页
-              </td>
-              <td>{formatYuan(PRICE_PER_PAGE)} / 页</td>
-              <td data-testid="content-fee">{formatYuan(q.contentFee)}</td>
-            </tr>
-            <tr>
-              <td>专项监测</td>
-              <td>{q.weeks} 周</td>
-              <td>{formatYuan(PRICE_PER_WEEK)} / 周</td>
-              <td data-testid="monitoring-fee">{formatYuan(q.monitoringFee)}</td>
-            </tr>
+            {q.lines.length === 0 && (
+              <tr>
+                <td colSpan={4}>尚未选择服务项目</td>
+              </tr>
+            )}
+            {q.lines.map((l) => (
+              <tr key={l.key}>
+                <td>{l.name}</td>
+                <td>
+                  {l.detail}
+                  {l.key === "content" && ` = ${l.quantity} 页`}
+                </td>
+                <td>
+                  {formatYuan(l.unitPrice)} / {l.unit}
+                </td>
+                <td data-testid={`${l.key}-fee`}>{formatYuan(l.amount)}</td>
+              </tr>
+            ))}
             <tr>
               <td>PR 服务</td>
               <td>{config.pr}</td>
@@ -49,7 +53,7 @@ export function QuoteDetails({ config }: { config: QuoteConfig }) {
         </table>
       </div>
       <p className="table-footnote">
-        内容覆盖周期：{config.contentMonths} 个月（不参与计费）。PR 金额待确认，不计入已确认小计。所有金额为人民币、不含税。
+        内容覆盖周期：{config.contentMonths} 个月（不参与计费）。PR 金额待确认，不计入已确认小计。演示价格，人民币不含税。
       </p>
     </>
   );
