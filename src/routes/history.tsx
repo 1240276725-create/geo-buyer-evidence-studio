@@ -8,7 +8,14 @@ import { calcQuote, diagnose, formatRate, formatYuan } from "@/lib/geo-calc";
 import { useWorkspace } from "@/lib/workspace-store";
 
 export const Route = createFileRoute("/history")({
-  head: () => ({ meta: [{ title: "历史研究项目 · AI Brand Intelligence Studio" }] }),
+  head: () => ({ meta: [
+    { title: "历史研究项目 · AI Brand Intelligence Studio" },
+    { name: "description", content: "保存和载入本次访问中的品牌研究、证据与报价演示快照。" },
+    { property: "og:title", content: "历史研究项目 · AI Brand Intelligence Studio" },
+    { property: "og:description", content: "查看并载入诊断、调研与报价的演示项目快照。" },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
+  ] }),
   component: HistoryPage,
 });
 

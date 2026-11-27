@@ -10,7 +10,14 @@ import type { CompanyProfile } from "@/lib/geo-data";
 import { cloneDefaultProfile, useWorkspace } from "@/lib/workspace-store";
 
 export const Route = createFileRoute("/settings")({
-  head: () => ({ meta: [{ title: "企业资料与设置 · AI Brand Intelligence Studio" }] }),
+  head: () => ({ meta: [
+    { title: "企业资料与设置 · AI Brand Intelligence Studio" },
+    { name: "description", content: "管理研究项目与企业资料，为品牌诊断和客户方案提供统一信息。" },
+    { property: "og:title", content: "企业资料与设置 · AI Brand Intelligence Studio" },
+    { property: "og:description", content: "统一管理企业、目标市场、买家与品牌资料。" },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
+  ] }),
   component: SettingsPage,
 });
 
@@ -39,7 +46,7 @@ function SettingsPage() {
       />
       <form
         className="form-section"
-        onSubmit={(e) => {
+        onSubmit={(e): void => {
           e.preventDefault();
           if (!name.trim() || !draft.company.trim()) {
             toast.error("请填写项目名称和企业名称");

@@ -17,6 +17,8 @@ export const Route = createFileRoute("/proposal")({
       { name: "description", content: "读取诊断、调研与报价结果，生成结构化 GEO 客户执行方案，支持复制、导出与 PDF。" },
       { property: "og:title", content: "客户方案 · AI Brand Intelligence Studio" },
       { property: "og:description", content: "为什么做、怎么做、交付什么、如何评估效果。" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: ProposalPage,

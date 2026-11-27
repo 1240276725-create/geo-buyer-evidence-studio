@@ -29,6 +29,8 @@ export const Route = createFileRoute("/research")({
       { name: "description", content: "承接数据诊断发现，生成待核验命题，采集、分类并匹配证据，输出核验总结。" },
       { property: "og:title", content: "买家调研 · AI Brand Intelligence Studio" },
       { property: "og:description", content: "诊断命题 → 证据采集 → 证据分类 → 命题匹配 → 核验总结。" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: ResearchPage,

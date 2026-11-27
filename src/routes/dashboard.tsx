@@ -14,6 +14,10 @@ export const Route = createFileRoute("/dashboard")({
     meta: [
       { title: "项目总览 · AI Brand Intelligence Studio" },
       { name: "description", content: "查看当前研究项目在诊断、调研、报价与方案四个模块中的进度与关键结果。" },
+      { property: "og:title", content: "项目总览 · AI Brand Intelligence Studio" },
+      { property: "og:description", content: "汇总品牌诊断、证据核验、服务报价与客户方案结果。" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: DashboardPage,
@@ -88,7 +92,7 @@ function DashboardPage() {
           {claims.map((c, i) => (
             <li key={c.id}>
               <span>{c.title}</span>
-              <span className={`status-badge ${statuses[i]}`}>{EVIDENCE_STATUS_META[statuses[i]!].label}</span>
+              <span className={`status-badge ${statuses[i] ?? "unverified"}`}>{EVIDENCE_STATUS_META[statuses[i] ?? "unverified"].label}</span>
             </li>
           ))}
         </ul>

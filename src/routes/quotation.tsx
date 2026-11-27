@@ -187,7 +187,8 @@ function QuotationPage() {
           const on = config.selectedServices.includes(s.key);
           const rec = recs.find((r) => r.key === s.key);
           const line = q.lines.find((l) => l.key === s.key);
-          const qtyKey = s.key === "diagnosis" || s.key === "knowledge" || s.key === "thirdParty" ? s.key : null;
+          const qtyKey: keyof typeof config.serviceQuantities | null =
+            s.key === "diagnosis" || s.key === "knowledge" || s.key === "thirdParty" ? s.key : null;
           return (
             <article className={`service-card ${on ? "is-selected" : ""}`} key={s.key} data-testid={`service-${s.key}`}>
               <label className="service-head">
