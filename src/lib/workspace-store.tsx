@@ -13,6 +13,8 @@ import {
   type QuoteConfig,
 } from "./geo-data";
 
+import { DEFAULT_DIAGNOSIS_SETUP, type DiagnosisSetup } from "./diagnosis-platforms";
+
 export function cloneDefaultMonitoring() {
   return DEFAULT_MONITORING.map((row) => ({ ...row }));
 }
@@ -37,6 +39,12 @@ export function cloneDefaultQuote(): QuoteConfig {
 function cloneSnapshot(snapshot: HistorySnapshot): HistorySnapshot {
   return {
     ...snapshot,
+    ...(snapshot.diagnosisSetup
+      ? { diagnosisSetup: structuredClone(snapshot.diagnosisSetup) }
+      : {}),
+    ...(snapshot.reportCompetitors
+      ? { reportCompetitors: structuredClone(snapshot.reportCompetitors) }
+      : {}),
     profile: { ...snapshot.profile },
     monitoring: snapshot.monitoring.map((row) => ({ ...row })),
     answerSamples: snapshot.answerSamples.map((sample) => ({ ...sample })),
@@ -52,6 +60,8 @@ function cloneSnapshot(snapshot: HistorySnapshot): HistorySnapshot {
 
 function demoArchive(): HistorySnapshot {
   return {
+    diagnosisSetup: structuredClone(DEFAULT_DIAGNOSIS_SETUP),
+    reportCompetitors: structuredClone(DEFAULT_DIAGNOSIS_SETUP.competitors),
     id: "demo-archive",
     name: "工业仓储品牌 · 美国市场",
     savedAt: "2026-11-26 16:20 · 演示归档",
@@ -65,6 +75,10 @@ function demoArchive(): HistorySnapshot {
 }
 
 type Workspace = {
+  diagnosisSetup: DiagnosisSetup;
+  setDiagnosisSetup: (value: DiagnosisSetup) => void;
+  reportCompetitors: DiagnosisSetup["competitors"];
+  setReportCompetitors: (value: DiagnosisSetup["competitors"]) => void;
   project: string;
   setProject: (value: string) => void;
   profile: CompanyProfile;
@@ -87,6 +101,12 @@ const WorkspaceContext = createContext<Workspace | null>(null);
 
 /** One in-memory source for every module; refresh restores the labelled demo defaults. */
 export function WorkspaceProvider({ children }: { children: ReactNode }) {
+  const [diagnosisSetup, setDiagnosisSetup] = useState<DiagnosisSetup>(() =>
+    structuredClone(DEFAULT_DIAGNOSIS_SETUP),
+  );
+  const [reportCompetitors, setReportCompetitors] = useState<DiagnosisSetup["competitors"]>(() =>
+    structuredClone(DEFAULT_DIAGNOSIS_SETUP.competitors),
+  );
   const [project, setProject] = useState("集装箱篷房 · 美国市场");
   const [profile, setProfile] = useState<CompanyProfile>(cloneDefaultProfile);
   const [monitoring, setMonitoring] = useState<PlatformRow[]>(cloneDefaultMonitoring);
@@ -97,6 +117,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
   const saveSnapshot = () => {
     const snapshot: HistorySnapshot = {
+      diagnosisSetup: structuredClone(diagnosisSetup),
+      reportCompetitors: structuredClone(reportCompetitors),
       id: crypto.randomUUID(),
       name: project,
       savedAt: new Date().toLocaleString("zh-CN", { hour12: false }),
@@ -123,14 +145,28 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     setProfile(snapshot.profile);
     setMonitoring(snapshot.monitoring);
     setAnswerSamples(snapshot.answerSamples);
+    setReportCompetitors(
+      snapshot.reportCompetitors ?? [{ id: "competitor-a", name: snapshot.profile.competitorName }],
+    );
+    setDiagnosisSetup(
+      snapshot.diagnosisSetup ?? {
+        ...structuredClone(DEFAULT_DIAGNOSIS_SETUP),
+        competitors: [{ id: "competitor-a", name: snapshot.profile.competitorName }],
+      },
+    );
     setEvidence(snapshot.evidence);
     setConfig(snapshot.config);
   };
 
-  const deleteSnapshot = (id: string) => setHistory((current) => current.filter((item) => item.id !== id));
+  const deleteSnapshot = (id: string) =>
+    setHistory((current) => current.filter((item) => item.id !== id));
 
   const value = useMemo(
     () => ({
+      diagnosisSetup,
+      setDiagnosisSetup,
+      reportCompetitors,
+      setReportCompetitors,
       project,
       setProject,
       profile,
@@ -148,7 +184,17 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       loadSnapshot,
       deleteSnapshot,
     }),
-    [project, profile, monitoring, answerSamples, evidence, config, history],
+    [
+      diagnosisSetup,
+      reportCompetitors,
+      project,
+      profile,
+      monitoring,
+      answerSamples,
+      evidence,
+      config,
+      history,
+    ],
   );
   return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>;
 }

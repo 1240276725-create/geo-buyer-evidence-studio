@@ -1,6 +1,13 @@
 // Deterministic rules shared by all modules. No AI-generated prices or metrics.
-import type { Evidence, PlatformRow, QuoteConfig, QuoteServiceKey, VerificationStatus } from "./geo-data";
+import type {
+  Evidence,
+  PlatformRow,
+  QuoteConfig,
+  QuoteServiceKey,
+  VerificationStatus,
+} from "./geo-data";
 import { SERVICE_CATALOG } from "./geo-data";
+import { AI_PLATFORMS } from "./diagnosis-platforms";
 
 export const PRICE_PER_PAGE = 180;
 export const PRICE_PER_WEEK = 12000;
@@ -115,12 +122,22 @@ function buildConclusions(platforms: RateResult[], overall: RateResult): string[
       : mentioned.length === 0
         ? "本品牌在各监测平台上均未被提及"
         : `本品牌仅在 ${mentioned.join("、")} 上有提及`;
-  const relation = overall.brandRate < overall.competitorRate ? "低于" : overall.brandRate > overall.competitorRate ? "高于" : "持平于";
-  out.push(`${presence}，整体提及率为 ${formatRate(overall.brandRate)}，${relation}竞品 A 的 ${formatRate(overall.competitorRate)}。`);
+  const relation =
+    overall.brandRate < overall.competitorRate
+      ? "低于"
+      : overall.brandRate > overall.competitorRate
+        ? "高于"
+        : "持平于";
+  out.push(
+    `${presence}，整体提及率为 ${formatRate(overall.brandRate)}，${relation}竞品 A 的 ${formatRate(overall.competitorRate)}。`,
+  );
   out.push(
     `整体推荐率为 ${formatRate(overall.brandRecommendRate)}，引用率为 ${formatRate(overall.brandCitationRate)}；竞品 A 分别为 ${formatRate(overall.competitorRecommendRate)} 和 ${formatRate(overall.competitorCitationRate)}。`,
   );
-  if (overall.brandRate < overall.competitorRate) out.push("当前演示样本显示品牌可见度与竞品存在差距，需将差距转为待核验命题，而非推断市场因果关系。");
+  if (overall.brandRate < overall.competitorRate)
+    out.push(
+      "当前演示样本显示品牌可见度与竞品存在差距，需将差距转为待核验命题，而非推断市场因果关系。",
+    );
   else out.push("当前演示样本中的品牌曝光不低于竞品 A，可持续按统一口径复核。");
   return out;
 }
@@ -141,7 +158,8 @@ export function buildResearchClaims(result: DiagnosisResult): ResearchClaim[] {
       title: "本品牌 AI 可见度是否低于竞品？",
       detail: `演示样本：本品牌整体提及率 ${formatRate(o.brandRate)}，竞品 A ${formatRate(o.competitorRate)}。`,
       kind: "ai-metric",
-      evidenceRequirement: "需原始测试问题、模型回答、采样记录与统一统计口径；行业报告不能验证此命题。",
+      evidenceRequirement:
+        "需原始测试问题、模型回答、采样记录与统一统计口径；行业报告不能验证此命题。",
     },
     {
       id: "recommendation-gap",
@@ -162,7 +180,8 @@ export function buildResearchClaims(result: DiagnosisResult): ResearchClaim[] {
       title: "目标工业采购人群是否使用 AI 寻找或筛选供应商？",
       detail: "重点核验 40–60 岁、目标行业及实际采购行为，不能由一般 B2B 趋势直接外推。",
       kind: "buyer-behavior",
-      evidenceRequirement: "可使用行业报告、访谈、公开买家讨论和原始 AI 回答，但必须说明人群与行为边界。",
+      evidenceRequirement:
+        "可使用行业报告、访谈、公开买家讨论和原始 AI 回答，但必须说明人群与行为边界。",
     },
   ];
 }
@@ -181,24 +200,68 @@ export function claimVerification(claimId: string, evidence: Evidence[]): Verifi
   return fullySupported ? "supported" : "partial";
 }
 
-export type ValidationRule = { name: string; description: string; check: string; pass: boolean; issues: string[] };
+export type ValidationRule = {
+  name: string;
+  description: string;
+  check: string;
+  pass: boolean;
+  issues: string[];
+};
 
 export function validationRules(rows: PlatformRow[]): ValidationRule[] {
   const t = sumRows(rows);
   const allInts = rows.every((r) => COUNT_KEYS.every((key) => isCount(r[key])));
   const intIssue = allInts ? [] : ["监测数量必须为非负整数"];
-  const answerIssues = rows.filter((r) => r.answers > r.queries).map((r) => `${r.platform} 有效回答数 ${r.answers} 大于发起查询数 ${r.queries}`);
-  const mentionIssues = rows.flatMap((r) => rowErrors(r).filter((e) => e.includes("不能大于有效回答数")).map((e) => `${r.platform} ${e}`));
+  const answerIssues = rows
+    .filter((r) => r.answers > r.queries)
+    .map((r) => `${r.platform} 有效回答数 ${r.answers} 大于发起查询数 ${r.queries}`);
+  const mentionIssues = rows.flatMap((r) =>
+    rowErrors(r)
+      .filter((e) => e.includes("不能大于有效回答数"))
+      .map((e) => `${r.platform} ${e}`),
+  );
   const zero = rows.filter((r) => r.answers === 0);
   const anyAbnormal = answerIssues.length > 0 || mentionIssues.length > 0;
   const ob = anyAbnormal || !allInts ? null : mentionRate(t.brand, t.answers);
   const oc = anyAbnormal || !allInts ? null : mentionRate(t.competitor, t.answers);
   return [
-    { name: "有效回答数 ≤ 发起查询数", description: "检查有效回答数量是否超过发起查询数量。", check: `本次检查：${rows.map((r) => `${r.platform} ${r.answers} ≤ ${r.queries}`).join("；")}。`, pass: allInts && !answerIssues.length, issues: allInts ? answerIssues : intIssue },
-    { name: "识别数量 ≤ 有效回答数", description: "提及、推荐与引用数量均不得超过有效回答数量。", check: `本次检查：本品牌提及 ${t.brand}、推荐 ${t.brandRecommended}、引用 ${t.brandCited}；有效回答 ${t.answers}。`, pass: allInts && !mentionIssues.length, issues: allInts ? mentionIssues : intIssue },
-    { name: "有效回答数为 0 时不计算比率", description: `当有效回答数为 0 时显示「${NO_DATA}」，不得除以 0。`, check: zero.length ? `本次检查：${zero.map((r) => r.platform).join("、")} 有效回答数为 0，已跳过比率计算。` : "本次检查：各平台有效回答数均大于 0。", pass: allInts, issues: intIssue },
-    { name: "失败记录不计入有效回答数", description: "失败、超时或空回答只计入发起查询数，不进入比率分母。", check: `本次检查：共发起查询 ${t.queries} 次，${t.answers} 条有效回答进入分母，${Math.max(0, t.queries - t.answers)} 条失败或空回答仅计入查询数。`, pass: allInts && t.answers <= t.queries, issues: allInts ? (t.answers > t.queries ? ["有效回答总数大于发起查询总数"] : []) : intIssue },
-    { name: "整体比率按汇总分子和分母计算", description: "不允许直接平均不同平台的百分比。", check: `本品牌：(${rows.map((r) => r.brand).join("+")})/(${rows.map((r) => r.answers).join("+")})=${formatRate(ob)}。竞品 A：(${rows.map((r) => r.competitor).join("+")})/(${rows.map((r) => r.answers).join("+")})=${formatRate(oc)}。`, pass: allInts && !anyAbnormal, issues: [...intIssue, ...(anyAbnormal ? ["存在数据异常，整体比率已暂停计算"] : [])] },
+    {
+      name: "有效回答数 ≤ 发起查询数",
+      description: "检查有效回答数量是否超过发起查询数量。",
+      check: `本次检查：${rows.map((r) => `${r.platform} ${r.answers} ≤ ${r.queries}`).join("；")}。`,
+      pass: allInts && !answerIssues.length,
+      issues: allInts ? answerIssues : intIssue,
+    },
+    {
+      name: "识别数量 ≤ 有效回答数",
+      description: "提及、推荐与引用数量均不得超过有效回答数量。",
+      check: `本次检查：本品牌提及 ${t.brand}、推荐 ${t.brandRecommended}、引用 ${t.brandCited}；有效回答 ${t.answers}。`,
+      pass: allInts && !mentionIssues.length,
+      issues: allInts ? mentionIssues : intIssue,
+    },
+    {
+      name: "有效回答数为 0 时不计算比率",
+      description: `当有效回答数为 0 时显示「${NO_DATA}」，不得除以 0。`,
+      check: zero.length
+        ? `本次检查：${zero.map((r) => r.platform).join("、")} 有效回答数为 0，已跳过比率计算。`
+        : "本次检查：各平台有效回答数均大于 0。",
+      pass: allInts,
+      issues: intIssue,
+    },
+    {
+      name: "失败记录不计入有效回答数",
+      description: "失败、超时或空回答只计入发起查询数，不进入比率分母。",
+      check: `本次检查：共发起查询 ${t.queries} 次，${t.answers} 条有效回答进入分母，${Math.max(0, t.queries - t.answers)} 条失败或空回答仅计入查询数。`,
+      pass: allInts && t.answers <= t.queries,
+      issues: allInts ? (t.answers > t.queries ? ["有效回答总数大于发起查询总数"] : []) : intIssue,
+    },
+    {
+      name: "整体比率按汇总分子和分母计算",
+      description: "不允许直接平均不同平台的百分比。",
+      check: `本品牌：(${rows.map((r) => r.brand).join("+")})/(${rows.map((r) => r.answers).join("+")})=${formatRate(ob)}。竞品 A：(${rows.map((r) => r.competitor).join("+")})/(${rows.map((r) => r.answers).join("+")})=${formatRate(oc)}。`,
+      pass: allInts && !anyAbnormal,
+      issues: [...intIssue, ...(anyAbnormal ? ["存在数据异常，整体比率已暂停计算"] : [])],
+    },
   ];
 }
 
@@ -236,7 +299,12 @@ export function calcQuote(config: QuoteConfig) {
         : service.key === "monitoring"
           ? weeks
           : toCount(config.serviceQuantities[service.key]);
-    const detail = service.key === "content" ? `${scenes} 个场景 × ${languageCount} 个语种` : service.key === "monitoring" ? `${weeks} 周 · ChatGPT / Google AI` : `${quantity} ${service.unit}`;
+    const detail =
+      service.key === "content"
+        ? `${scenes} 个场景 × ${languageCount} 个语种`
+        : service.key === "monitoring"
+          ? `${weeks} 周 · ChatGPT / Google AI`
+          : `${quantity} ${service.unit}`;
     lines.push({ ...service, quantity, amount: quantity * service.unitPrice, detail });
   });
   return {
@@ -252,15 +320,39 @@ export function calcQuote(config: QuoteConfig) {
   };
 }
 
-export function recommendServices(monitoring: PlatformRow[], evidence: Evidence[], config: QuoteConfig) {
+export function recommendServices(
+  monitoring: PlatformRow[],
+  evidence: Evidence[],
+  config: QuoteConfig,
+) {
   const result = diagnose(monitoring);
   const o = result.overall;
   const recommendations: Array<{ key: QuoteServiceKey; reason: string }> = [];
-  if (result.errors.length || (o.brandRate ?? 0) < (o.competitorRate ?? 0)) recommendations.push({ key: "diagnosis", reason: "品牌表现存在差距或数据异常，需要先统一诊断口径。" });
-  if ((o.brandCitationRate ?? 0) < (o.competitorCitationRate ?? 0)) recommendations.push({ key: "knowledge", reason: "引用表现存在差距，建议先补齐品牌事实与标准信息源。" });
-  if (config.scenes > 0) recommendations.push({ key: "content", reason: `已配置 ${config.scenes} 个采购场景，可转化为场景内容建设。` });
-  if (evidence.some((e) => e.type === "gap")) recommendations.push({ key: "thirdParty", reason: "仍有证据缺口，建议补充独立第三方资料；这不代表缺口已被解决。" });
-  if (config.weeks > 0) recommendations.push({ key: "monitoring", reason: `已配置 ${config.weeks} 周监测周期，用于按统一口径复核变化。` });
+  if (result.errors.length || (o.brandRate ?? 0) < (o.competitorRate ?? 0))
+    recommendations.push({
+      key: "diagnosis",
+      reason: "品牌表现存在差距或数据异常，需要先统一诊断口径。",
+    });
+  if ((o.brandCitationRate ?? 0) < (o.competitorCitationRate ?? 0))
+    recommendations.push({
+      key: "knowledge",
+      reason: "引用表现存在差距，建议先补齐品牌事实与标准信息源。",
+    });
+  if (config.scenes > 0)
+    recommendations.push({
+      key: "content",
+      reason: `已配置 ${config.scenes} 个采购场景，可转化为场景内容建设。`,
+    });
+  if (evidence.some((e) => e.type === "gap"))
+    recommendations.push({
+      key: "thirdParty",
+      reason: "仍有证据缺口，建议补充独立第三方资料；这不代表缺口已被解决。",
+    });
+  if (config.weeks > 0)
+    recommendations.push({
+      key: "monitoring",
+      reason: `已配置 ${config.weeks} 周监测周期，用于按统一口径复核变化。`,
+    });
   return recommendations;
 }
 
@@ -274,4 +366,110 @@ export function groupEvidence(evidence: Evidence[]) {
     indirect: evidence.filter((e) => e.type === "indirect"),
     gap: evidence.filter((e) => e.type === "gap"),
   };
+}
+
+/** Transparent frontend fixtures, never real platform responses. Counts are derived from each record. */
+export function buildDemoDiagnosis(
+  setup: import("./diagnosis-platforms").DiagnosisSetup,
+  brand: string,
+) {
+  const samples: import("./geo-data").AiAnswerSample[] = [];
+  const rows: PlatformRow[] = [];
+  setup.platforms.forEach((id, platformIndex) => {
+    const product = AI_PLATFORMS.find((item) => item.id === id);
+    if (!product) return;
+    setup.questions
+      .filter((q) => q.zh.trim() || q.en.trim())
+      .forEach((question, questionIndex) => {
+        for (let repeat = 0; repeat < 4; repeat++) {
+          const seed = platformIndex + questionIndex + repeat;
+          const valid = !(questionIndex === 0 && repeat === 3);
+          const brandMentioned = valid && seed % 3 !== 0;
+          const brandRecommended = brandMentioned && seed % 2 === 0;
+          const brandCited = brandMentioned && seed % 4 === 0;
+          const matches = setup.competitors
+            .filter((c) => c.name.trim())
+            .map((c, i) => ({
+              ...c,
+              mentioned: valid && (seed + i) % 4 !== 0,
+              recommended: valid && (seed + i) % 4 !== 0 && (seed + i) % 3 === 0,
+            }));
+          const named = matches
+            .filter((c) => c.mentioned)
+            .map((c) => c.name)
+            .join(", ");
+          samples.push({
+            id: `demo-${id}-${question.id}-${repeat}`,
+            platform: product.name,
+            question: question.zh || question.en,
+            questionEn: question.en || question.zh,
+            answer: valid
+              ? `演示回答：${brandMentioned ? `提及 ${brand}` : "未提及本品牌"}；${brandRecommended ? "明确推荐本品牌" : "未推荐本品牌"}。竞品提及：${named || "无"}。请核验跨度、抗风雪要求、安装周期及当地规范。`
+              : "演示失败记录：空回答，不计入有效回答。",
+            answerEn: valid
+              ? `Demo answer: ${brandMentioned ? `mentions ${brand}` : "does not mention the brand"}; ${brandRecommended ? "explicitly recommends the brand" : "does not recommend the brand"}. Competitors mentioned: ${named || "none"}. Verify span, wind and snow requirements, installation time and local regulations.`
+              : "Demo failure record: empty answer, excluded from valid answers.",
+            sampledAt: "Demo",
+            buyerStage: "演示采购场景",
+            brandMentioned,
+            brandRecommended,
+            brandCited,
+            competitorMentioned: matches[0]?.mentioned ?? false,
+            informationAccuracy: "待企业核验",
+            coverage: "演示采购场景",
+            valid,
+            competitorMatches: matches,
+          });
+        }
+      });
+    const records = samples.filter((s) => s.platform === product.name);
+    rows.push({
+      platform: product.name,
+      queries: records.length,
+      answers: records.filter((s) => s.valid).length,
+      brand: records.filter((s) => s.brandMentioned).length,
+      brandRecommended: records.filter((s) => s.brandRecommended).length,
+      brandCited: records.filter((s) => s.brandCited).length,
+      competitor: records.filter((s) => s.competitorMentioned).length,
+      competitorRecommended: records.filter((s) => s.competitorMatches?.[0]?.recommended).length,
+      competitorCited: 0,
+    });
+  });
+  return { samples, rows };
+}
+
+export function competitorRanking(
+  rows: PlatformRow[],
+  samples: import("./geo-data").AiAnswerSample[],
+  competitors: Array<{ id: string; name: string }>,
+) {
+  const total = sumRows(rows);
+  const records = samples.filter((s) => rows.some((row) => row.platform === s.platform));
+  return competitors
+    .map((competitor, index) => {
+      const hasRecords = records.some((s) =>
+        s.competitorMatches?.some((c) => c.id === competitor.id),
+      );
+      const mentions =
+        index === 0
+          ? total.competitor
+          : records.filter((s) =>
+              s.competitorMatches?.some((c) => c.id === competitor.id && c.mentioned),
+            ).length;
+      const recommendations =
+        index === 0
+          ? total.competitorRecommended
+          : records.filter((s) =>
+              s.competitorMatches?.some((c) => c.id === competitor.id && c.recommended),
+            ).length;
+      return {
+        ...competitor,
+        mentions,
+        recommendations,
+        mentionRate: index === 0 || hasRecords ? mentionRate(mentions, total.answers) : null,
+        recommendationRate:
+          index === 0 || hasRecords ? mentionRate(recommendations, total.answers) : null,
+      };
+    })
+    .sort((a, b) => (b.mentionRate ?? -1) - (a.mentionRate ?? -1));
 }

@@ -5,7 +5,7 @@ import { scoreProducts } from "@/lib/consumer-calc";
 import { useConsumer } from "@/lib/consumer-store";
 
 export const Route = createFileRoute("/consumer/decision")({
-  head: () => ({ meta: [{ title: "购买决策建议 · AI Consumer Intelligence" }, { name: "description", content: "DESC" }, { property: "og:title", content: "购买决策建议 · AI Consumer Intelligence" }, { property: "og:description", content: "DESC" }] }),
+  head: () => ({ meta: [{ title: "购买决策建议 · AI Consumer Intelligence" }, { name: "description", content: "消费决策研究：基于需求、价格、性能与口碑确定性计算演示购买建议。" }, { property: "og:title", content: "购买决策建议 · AI Consumer Intelligence" }, { property: "og:description", content: "消费决策研究：基于需求、价格、性能与口碑确定性计算演示购买建议。" }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: DecisionPage,
 });
 

@@ -7,7 +7,7 @@ import { CONSUMER_FEATURES, type ConsumerNeeds } from "@/lib/consumer-data";
 import { useConsumer } from "@/lib/consumer-store";
 
 export const Route = createFileRoute("/consumer/")({
-  head: () => ({ meta: [{ title: "需求分析 · AI Consumer Intelligence" }, { name: "description", content: "DESC" }, { property: "og:title", content: "需求分析 · AI Consumer Intelligence" }, { property: "og:description", content: "DESC" }] }),
+  head: () => ({ meta: [{ title: "需求分析 · AI Consumer Intelligence" }, { name: "description", content: "消费决策研究：设定购买需求、预算和必备功能，形成独立的演示购买条件。" }, { property: "og:title", content: "需求分析 · AI Consumer Intelligence" }, { property: "og:description", content: "消费决策研究：设定购买需求、预算和必备功能，形成独立的演示购买条件。" }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: NeedsPage,
 });
 

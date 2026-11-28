@@ -6,7 +6,7 @@ import { CONSUMER_FEATURES } from "@/lib/consumer-data";
 import { useConsumer } from "@/lib/consumer-store";
 
 export const Route = createFileRoute("/consumer/products")({
-  head: () => ({ meta: [{ title: "产品研究 · AI Consumer Intelligence" }, { name: "description", content: "DESC" }, { property: "og:title", content: "产品研究 · AI Consumer Intelligence" }, { property: "og:description", content: "DESC" }] }),
+  head: () => ({ meta: [{ title: "产品研究 · AI Consumer Intelligence" }, { name: "description", content: "消费决策研究：按购买需求对比候选产品的演示参数、功能与价格。" }, { property: "og:title", content: "产品研究 · AI Consumer Intelligence" }, { property: "og:description", content: "消费决策研究：按购买需求对比候选产品的演示参数、功能与价格。" }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: ProductsPage,
 });
 

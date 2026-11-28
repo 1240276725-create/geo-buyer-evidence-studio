@@ -5,7 +5,7 @@ import { NextStep, PageHeading } from "@/components/workspace/headings";
 import { useConsumer } from "@/lib/consumer-store";
 
 export const Route = createFileRoute("/consumer/reviews")({
-  head: () => ({ meta: [{ title: "品牌与口碑分析 · AI Consumer Intelligence" }, { name: "description", content: "DESC" }, { property: "og:title", content: "品牌与口碑分析 · AI Consumer Intelligence" }, { property: "og:description", content: "DESC" }] }),
+  head: () => ({ meta: [{ title: "品牌与口碑分析 · AI Consumer Intelligence" }, { name: "description", content: "消费决策研究：评估候选产品的演示品牌背景、口碑评分和风险。" }, { property: "og:title", content: "品牌与口碑分析 · AI Consumer Intelligence" }, { property: "og:description", content: "消费决策研究：评估候选产品的演示品牌背景、口碑评分和风险。" }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: ReviewsPage,
 });
 

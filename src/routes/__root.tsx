@@ -16,6 +16,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
 import { WorkspaceShell } from "@/components/workspace/WorkspaceShell";
 import { WorkspaceProvider } from "@/lib/workspace-store";
+import { LanguageProvider } from "@/lib/i18n";
 import { ConsumerProvider } from "@/lib/consumer-store";
 
 function NotFoundComponent() {
@@ -85,9 +86,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "AI Brand Intelligence Studio" },
-      { name: "description", content: "AI Brand Intelligence Studio：面向企业品牌方与 B2B 供应商的 AI 品牌竞争力研究与 GEO 服务决策平台。" },
+      {
+        name: "description",
+        content:
+          "AI Brand Intelligence Studio：面向企业品牌方与 B2B 供应商的 AI 品牌竞争力研究与 GEO 服务决策平台。",
+      },
       { property: "og:title", content: "AI Brand Intelligence Studio" },
-      { property: "og:description", content: "数据诊断、买家调研、服务报价与客户方案一体化售前工作台。" },
+      {
+        property: "og:description",
+        content: "数据诊断、买家调研、服务报价与客户方案一体化售前工作台。",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -131,19 +139,21 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <WorkspaceProvider>
-        <ConsumerProvider>
-        {isLanding ? (
-          <Outlet />
-        ) : (
-          <WorkspaceShell>
-            {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-            <Outlet />
-          </WorkspaceShell>
-        )}
-        <Toaster position="top-center" />
-        </ConsumerProvider>
-      </WorkspaceProvider>
+      <LanguageProvider>
+        <WorkspaceProvider>
+          <ConsumerProvider>
+            {isLanding ? (
+              <Outlet />
+            ) : (
+              <WorkspaceShell>
+                {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+                <Outlet />
+              </WorkspaceShell>
+            )}
+            <Toaster position="top-center" />
+          </ConsumerProvider>
+        </WorkspaceProvider>
+      </LanguageProvider>
     </QueryClientProvider>
   );
 }

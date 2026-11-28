@@ -37,3 +37,8 @@ use the editor.
 - Agents are simulated UI (`AgentRunDialog`) and must be labelled as such; why: no real search or model calls exist.
 - The consumer flow (`/consumer/*`) uses its own in-memory store `src/lib/consumer-store.tsx` and deterministic scoring in `src/lib/consumer-calc.ts`; why: enterprise and consumer flows must never share data or outputs.
 - `WorkspaceShell` picks enterprise or consumer navigation by the `/consumer` path prefix; why: each direction shows only its own modules.
+
+- Diagnosis setup and multi-competitor report identities stay in the enterprise workspace store; why: switching languages or routes must not reset inputs or break shared report data.
+- The AI product catalogue lives in `src/lib/diagnosis-platforms.ts`, and demo records are generated and counted in `geo-calc.ts`; why: product-level selections and traceable fixtures must not imply live integrations.
+- `LanguageProvider` and `useLanguage` supply a reusable locale mechanism without mutating business values; why: translation must leave entered data and computed metrics unchanged.
+- Platform logo assets originate from the MIT-licensed LobeHub icons catalogue and use asset pointers; why: previews and deployments share stable local asset references.

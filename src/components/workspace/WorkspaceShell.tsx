@@ -26,6 +26,8 @@ import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useWorkspace } from "@/lib/workspace-store";
+import { LanguageSelector } from "./LanguageSelector";
+import { displayValue, useLanguage } from "@/lib/i18n";
 import { useConsumer } from "@/lib/consumer-store";
 
 const NAV = [
@@ -46,10 +48,29 @@ const CONSUMER_NAV = [
 ];
 
 export function WorkspaceShell({ children }: { children: ReactNode }) {
+  const { locale, t } = useLanguage();
+  const translate = (value: string) =>
+    locale === "zh"
+      ? value
+      : ((
+          {
+            项目总览: "Overview",
+            数据诊断: "Data Diagnosis",
+            买家调研: "Buyer Research",
+            服务报价: "Quotation",
+            客户方案: "Proposal",
+            历史研究项目: "Project History",
+            企业资料与设置: "Company Settings",
+            需求分析: "Needs Analysis",
+            产品研究: "Product Research",
+            品牌与口碑分析: "Brand & Reviews",
+            购买决策建议: "Purchase Decision",
+          } as Record<string, string>
+        )[value] ?? value);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isConsumer = pathname === "/consumer" || pathname.startsWith("/consumer/");
   const nav = isConsumer ? CONSUMER_NAV : NAV;
-  const current = nav.find((n) => n.path === pathname.replace(/\/$/, "")) ?? nav[0]!;
+  const current = nav.find((n) => n.path === pathname.replace(/\/$/, "")) ?? nav[0];
   const { project, setProject } = useWorkspace();
   const { needs } = useConsumer();
   const [collapsed, setCollapsed] = useState(false);
@@ -64,7 +85,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
   return (
     <div className={`workspace ${collapsed ? "is-collapsed" : ""}`}>
       <aside className="workspace-sidebar">
-        <Link to="/" className="brand" aria-label="返回产品首页">
+        <Link to="/" className="brand" aria-label={t("返回产品首页", "Back to home")}>
           <span className="brand-mark">
             <Layers size={23} />
           </span>
@@ -73,7 +94,11 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
           </span>
         </Link>
         <div className="workspace-label">
-          <span>{isConsumer ? "消费决策研究" : "品牌竞争力研究"}</span>
+          <span>
+            {isConsumer
+              ? t("消费决策研究", "Consumer intelligence")
+              : t("品牌竞争力研究", "Brand intelligence")}
+          </span>
           <span className="small-tag">DEMO</span>
         </div>
         <nav className="nav-list">
@@ -82,51 +107,64 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
               key={item.path}
               variant="ghost"
               asChild
-              className={`nav-item ${current.path === item.path ? "active" : ""}`}
+              className={`nav-item ${current?.path === item.path ? "active" : ""}`}
             >
               <Link to={item.path} activeOptions={{ exact: true }}>
                 <item.icon size={19} />
-                <span>{item.label}</span>
+                <span>{translate(item.label)}</span>
                 <span className="nav-step">{item.step}</span>
               </Link>
             </Button>
           ))}
         </nav>
         <div className="sidebar-project">
-          <div className="eyebrow">{isConsumer ? "当前购买需求" : "当前客户项目"}</div>
+          <div className="eyebrow">
+            {isConsumer
+              ? t("当前购买需求", "Current purchase")
+              : t("当前客户项目", "Current project")}
+          </div>
           <span className="project-symbol">
             <Briefcase size={18} />
           </span>
-          <strong>{isConsumer ? needs.category : project}</strong>
+          <strong>{isConsumer ? needs.category : displayValue(project, locale)}</strong>
           <div>
-            <span className="status-dot" /> {isConsumer ? "演示购买需求" : "售前进行中"}
+            <span className="status-dot" />{" "}
+            {isConsumer
+              ? t("演示购买需求", "Demo purchase")
+              : t("售前进行中", "Presales in progress")}
           </div>
           {isConsumer ? (
             <Button variant="ghost" className="project-manage" asChild>
-              <Link to="/dashboard">切换到品牌竞争力研究 <ArrowUpRight size={14} /></Link>
+              <Link to="/dashboard">
+                {t("切换到品牌竞争力研究", "Switch to brand intelligence")}{" "}
+                <ArrowUpRight size={14} />
+              </Link>
             </Button>
           ) : (
             <Button variant="ghost" className="project-manage" asChild>
-              <Link to="/consumer">切换到消费决策研究 <ShoppingBag size={14} /></Link>
+              <Link to="/consumer">
+                {t("切换到消费决策研究", "Switch to consumer intelligence")}{" "}
+                <ShoppingBag size={14} />
+              </Link>
             </Button>
           )}
           {!isConsumer && (
             <Button variant="ghost" className="project-manage" onClick={openProject}>
-              项目设置 <ArrowUpRight size={14} />
+              {t("项目设置", "Project settings")} <ArrowUpRight size={14} />
             </Button>
           )}
         </div>
         <div className="sidebar-bottom">
           <Button variant="ghost" className="help-button" onClick={() => setDialog("help")}>
             <CircleHelp size={18} />
-            <span>帮助中心</span>
+            <span>{t("帮助中心", "Help")}</span>
             <ArrowUpRight size={14} />
           </Button>
           <div className="account">
-            <span className="avatar">陈</span>
+            <span className="avatar">{t("陈", "C")}</span>
             <div>
-              <strong>陈晓</strong>
-              <span>销售顾问</span>
+              <strong>{t("陈晓", "Chen Xiao")}</strong>
+              <span>{t("销售顾问", "Sales consultant")}</span>
             </div>
             <span className="account-status" />
           </div>
@@ -139,32 +177,47 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
             <Button
               variant="ghost"
               size="icon"
-              aria-label={collapsed ? "展开导航" : "收起导航"}
-              title={collapsed ? "展开导航" : "收起导航"}
+              aria-label={
+                collapsed
+                  ? t("展开导航", "Expand navigation")
+                  : t("收起导航", "Collapse navigation")
+              }
+              title={
+                collapsed
+                  ? t("展开导航", "Expand navigation")
+                  : t("收起导航", "Collapse navigation")
+              }
               onClick={() => setCollapsed(!collapsed)}
             >
               <PanelLeft size={18} />
             </Button>
             <span>{isConsumer ? "AI Consumer Intelligence" : "AI Brand Intelligence"}</span>
             <ChevronRight size={14} />
-            <strong>{current.label}</strong>
+            <strong>{translate(current?.label ?? "")}</strong>
           </div>
           <div className="topbar-project">
             <span className="status-dot" />
-            <span>{isConsumer ? needs.category : project}</span>
+            <span>{isConsumer ? needs.category : displayValue(project, locale)}</span>
             {!isConsumer && (
-              <Button variant="ghost" size="icon" aria-label="修改客户项目" onClick={openProject}>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={t("修改客户项目", "Edit project")}
+                onClick={openProject}
+              >
                 <ChevronDown size={15} />
               </Button>
             )}
           </div>
-          <span className="topbar-avatar avatar">陈</span>
+          <LanguageSelector />
+          <span className="topbar-avatar avatar">{t("陈", "C")}</span>
         </header>
         <main className="page-content">{children}</main>
         <footer className="workspace-footer">
           <span>GEO Buyer Evidence Studio</span>
           <span>
-            <span className="status-dot" /> 演示工作空间 <span className="footer-divider">/</span> v0.1
+            <span className="status-dot" /> {t("演示工作空间", "Demo workspace")}{" "}
+            <span className="footer-divider">/</span> v0.1
           </span>
         </footer>
       </div>
@@ -178,8 +231,17 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
             className="workspace-modal"
           >
             <div className="section-heading">
-              <h2 id="dialog-title">{dialog === "project" ? "客户项目设置" : "帮助中心"}</h2>
-              <Button variant="ghost" size="icon" aria-label="关闭" onClick={() => setDialog(null)}>
+              <h2 id="dialog-title">
+                {dialog === "project"
+                  ? t("客户项目设置", "Project settings")
+                  : t("帮助中心", "Help")}
+              </h2>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={t("关闭", "Close")}
+                onClick={() => setDialog(null)}
+              >
                 <X />
               </Button>
             </div>
@@ -194,7 +256,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
                 }}
               >
                 <label className="field-label" htmlFor="project-name">
-                  客户项目名称
+                  {t("客户项目名称", "Project name")}
                 </label>
                 <Input
                   id="project-name"
@@ -204,18 +266,21 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
                 />
                 <div className="modal-actions">
                   <Button type="button" variant="outline" onClick={() => setDialog(null)}>
-                    取消
+                    {t("取消", "Cancel")}
                   </Button>
-                  <Button type="submit">保存项目</Button>
+                  <Button type="submit">{t("保存项目", "Save project")}</Button>
                 </div>
               </form>
             ) : (
               <>
                 <p className="text-muted-foreground leading-7">
-                  当前为模拟数据演示版本。四个模块共用同一份数据：诊断生成待核验命题，调研核验证据，报价按固定规则计算，客户方案自动同步。Agent 执行过程均为模拟展示。录入内容仅在本次访问中保留，刷新页面后恢复默认数据。
+                  {t(
+                    "当前为模拟数据演示版本。四个模块共用同一份数据：诊断生成待核验命题，调研核验证据，报价按固定规则计算，客户方案自动同步。Agent 执行过程均为模拟展示。录入内容仅在本次访问中保留，刷新页面后恢复默认数据。",
+                    "This is a demo workspace with shared project data. Diagnosis creates claims, research evaluates evidence, quotation uses fixed pricing rules, and proposals stay synchronized. All agent runs are simulated. Entries last for this visit only; refresh restores demo defaults.",
+                  )}
                 </p>
                 <Button className="mt-5" onClick={() => setDialog(null)}>
-                  知道了
+                  {t("知道了", "Got it")}
                 </Button>
               </>
             )}

@@ -25,6 +25,10 @@ export type AiAnswerSample = {
   competitorMentioned: boolean;
   informationAccuracy: string;
   coverage: string;
+  questionEn?: string;
+  answerEn?: string;
+  valid?: boolean;
+  competitorMatches?: Array<{ id: string; name: string; mentioned: boolean; recommended: boolean }>;
 };
 
 export type EvidenceType = "direct" | "indirect" | "gap";
@@ -88,6 +92,8 @@ export type HistorySnapshot = {
   answerSamples: AiAnswerSample[];
   evidence: Evidence[];
   config: QuoteConfig;
+  diagnosisSetup?: import("./diagnosis-platforms").DiagnosisSetup;
+  reportCompetitors?: import("./diagnosis-platforms").DiagnosisSetup["competitors"];
 };
 
 export const LANGUAGE_OPTIONS = ["英语", "西班牙语", "法语", "德语"];
@@ -121,7 +127,10 @@ export const EVIDENCE_TYPE_META: Record<EvidenceType, { label: string; rule: str
   },
 };
 
-export const EVIDENCE_STATUS_META: Record<VerificationStatus, { label: string; description: string }> = {
+export const EVIDENCE_STATUS_META: Record<
+  VerificationStatus,
+  { label: string; description: string }
+> = {
   supported: { label: "已支持", description: "现有直接证据能够支持关联命题。" },
   partial: { label: "部分支持", description: "只有间接证据，或证据覆盖范围有限。" },
   unverified: { label: "未验证", description: "尚无足够证据支持或反驳。" },
@@ -234,8 +243,10 @@ export const DEFAULT_ANSWER_SAMPLES: AiAnswerSample[] = [
   {
     id: "sample-1",
     platform: "ChatGPT",
-    question: "What should a warehouse operator consider when choosing a temporary storage shelter?",
-    answer: "演示回答：应比较跨度、抗风雪能力、安装周期与本地规范。回答列举了竞品 A，并将本品牌列为可选项，但未提供引用链接。",
+    question:
+      "What should a warehouse operator consider when choosing a temporary storage shelter?",
+    answer:
+      "演示回答：应比较跨度、抗风雪能力、安装周期与本地规范。回答列举了竞品 A，并将本品牌列为可选项，但未提供引用链接。",
     sampledAt: "2026-11-26 · 演示采样记录",
     buyerStage: "供应商初筛",
     brandMentioned: true,
@@ -249,7 +260,8 @@ export const DEFAULT_ANSWER_SAMPLES: AiAnswerSample[] = [
     id: "sample-2",
     platform: "Google AI",
     question: "Best container shelter suppliers for industrial equipment storage in the US",
-    answer: "演示回答：结果包含本品牌产品页及竞品 A 的行业资料，本品牌被提及并引用，但未进入推荐列表。",
+    answer:
+      "演示回答：结果包含本品牌产品页及竞品 A 的行业资料，本品牌被提及并引用，但未进入推荐列表。",
     sampledAt: "2026-11-26 · 演示采样记录",
     buyerStage: "供应商比较",
     brandMentioned: true,
@@ -290,7 +302,8 @@ export const DEFAULT_QUOTE: QuoteConfig = {
 export const DEFAULT_EVIDENCE: Evidence[] = [
   {
     id: "nrg-2025",
-    title: "Understanding the Empowered Buyer: A Playbook for Earning Trust in Today’s B2B Buyer Journey",
+    title:
+      "Understanding the Empowered Buyer: A Playbook for Earning Trust in Today’s B2B Buyer Journey",
     source: "Google × National Research Group",
     sourceType: "行业报告",
     url: "https://www.nrgmr.com/resources/Google%20B2B%20Buyer%20Journey_October_2025.pdf",
@@ -304,7 +317,8 @@ export const DEFAULT_EVIDENCE: Evidence[] = [
     claimId: "buyer-ai",
     matchReason: "可辅助支持一般 B2B 买家使用 AI 的判断，但样本未按目标年龄和行业拆分。",
     supports: "美国 B2B 采购过程中已经出现 AI 工具的使用行为。",
-    limitation: "不能直接证明 40–60 岁集装箱篷房、仓库及设备租赁行业采购负责人使用 AI 寻找供应商，也不能证明任何品牌的 AI 提及率或推荐率。",
+    limitation:
+      "不能直接证明 40–60 岁集装箱篷房、仓库及设备租赁行业采购负责人使用 AI 寻找供应商，也不能证明任何品牌的 AI 提及率或推荐率。",
   },
   {
     id: "gap-age",
@@ -365,7 +379,11 @@ export const DEFAULT_EVIDENCE: Evidence[] = [
 export const SUGGESTED_SCENES = [
   { en: "Industrial Storage", zh: "工业仓储", note: "工厂原料、成品及设备的长期存放空间" },
   { en: "Temporary Warehouse", zh: "临时仓库", note: "旺季或项目期间的快速扩容仓储" },
-  { en: "Construction Site Shelter", zh: "建筑工地临时篷房", note: "工地材料、机具防护与临时作业空间" },
+  {
+    en: "Construction Site Shelter",
+    zh: "建筑工地临时篷房",
+    note: "工地材料、机具防护与临时作业空间",
+  },
   { en: "Equipment Rental", zh: "设备租赁", note: "租赁公司的户外设备存放与防护" },
   { en: "Agricultural Storage", zh: "农业仓储", note: "农机、饲料及农资的遮蔽存放" },
   { en: "Emergency Shelter", zh: "应急临时设施", note: "灾后或突发情况下的临时设施" },
