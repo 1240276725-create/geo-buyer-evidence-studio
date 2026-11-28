@@ -28,7 +28,7 @@ const AGENTS: Record<AgentKind, { name: string; role: string; steps: Array<{ tit
   },
   research: {
     name: "Buyer Research Agent",
-    role: "买家研究 Agent · 模拟执行",
+    role: "买家调研 Agent · 模拟执行",
     steps: [
       { title: "读取诊断发现并生成待核验命题", tool: "本地命题规则" },
       { title: "整理已录入资料与证据摘录", tool: "读取本地证据库" },

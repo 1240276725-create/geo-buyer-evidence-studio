@@ -5,7 +5,9 @@ import {
   CircleHelp,
   ClipboardCheck,
   FileText,
+  Building2,
   Layers,
+  ShoppingBag,
   Scale,
   SearchCheck,
   ShieldAlert,
@@ -19,7 +21,7 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "AI Brand Intelligence Studio · AI 品牌竞争力研究工作台" },
+      { title: "GEO Buyer Evidence Studio · AI 信息研究与决策平台" },
       {
         name: "description",
         content: "面向企业品牌方、供应商及 B2B 商业主体的 AI 品牌竞争力研究与 GEO 服务决策平台。",
@@ -62,8 +64,8 @@ function LandingPage() {
             <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground">
               <Layers size={18} />
             </span>
-            <span className="hidden sm:inline">AI Brand Intelligence Studio</span>
-            <span className="sm:hidden">AI BIS</span>
+            <span className="hidden sm:inline">GEO Buyer Evidence Studio</span>
+            <span className="sm:hidden">GEO BES</span>
           </Link>
           <nav className="flex items-center gap-1 text-sm">
             <a href="#workflow" className="hidden px-3 py-2 text-muted-foreground hover:text-foreground md:inline">工作流程</a>
@@ -86,65 +88,45 @@ function LandingPage() {
             maskImage: "radial-gradient(ellipse at 50% 0%, black 30%, transparent 75%)",
           }}
         />
-        <div className="relative mx-auto grid max-w-6xl gap-12 px-5 py-16 md:py-24 lg:grid-cols-[1.1fr_1fr] lg:items-center [&>*]:min-w-0">
-          <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
-              <span className="size-1.5 rounded-full bg-primary" /> 面向企业品牌方、供应商及 B2B 商业主体
-            </span>
-            <h1 className="mt-6 text-4xl font-semibold leading-[1.1] tracking-tight md:text-6xl">
-              AI Brand
-              <br />
-              <span className="text-primary">Intelligence Studio</span>
-            </h1>
-            <p className="mt-5 text-lg font-medium md:text-xl">AI 品牌竞争力研究与 GEO 服务决策平台</p>
-            <p className="mt-3 max-w-xl leading-7 text-muted-foreground">
-              诊断品牌在 AI 搜索中的表现，用可追溯的证据核验发现，再据此确定服务、报价与执行方案。
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Button size="lg" asChild>
-                <Link to="/dashboard">进入工作台 <ArrowRight /></Link>
+        <div className="relative mx-auto max-w-6xl px-5 py-16 md:py-24">
+          <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
+            <span className="size-1.5 rounded-full bg-primary" /> AI 信息研究与决策平台 · 演示版本
+          </span>
+          <h1 className="mt-6 text-4xl font-semibold leading-[1.1] tracking-tight md:text-6xl">
+            GEO Buyer
+            <br />
+            <span className="text-primary">Evidence Studio</span>
+          </h1>
+          <p className="mt-5 max-w-2xl leading-7 text-muted-foreground">
+            用 AI 研究信息、核验证据、支持决策。为企业和个人提供两条独立的研究流程。
+          </p>
+          <div className="mt-10 grid gap-5 md:grid-cols-2 [&>*]:min-w-0">
+            <article className="flex flex-col rounded-2xl border border-border bg-card p-7 shadow-xl shadow-primary/5">
+              <span className="grid size-11 place-items-center rounded-lg bg-primary text-primary-foreground"><Building2 size={20} /></span>
+              <span className="mt-5 text-xs font-semibold tracking-widest text-primary">入口 A · AI BRAND INTELLIGENCE</span>
+              <h2 className="mt-2 text-2xl font-semibold">AI 品牌竞争力研究</h2>
+              <p className="mt-3 flex-1 text-sm leading-6 text-muted-foreground">面向企业、供应商及 GEO 服务商，提供品牌 AI 可见度诊断、买家需求调研、服务报价及 GEO 优化方案生成。</p>
+              <p className="mt-4 text-xs text-muted-foreground">数据诊断 → 买家调研 → 服务报价 → 客户方案</p>
+              <Button size="lg" className="mt-6 self-start" asChild>
+                <Link to="/dashboard">进入品牌竞争力研究 <ArrowRight /></Link>
               </Button>
-              <Button size="lg" variant="outline" asChild>
-                <a href="#workflow">了解工作流程</a>
+            </article>
+            <article className="flex flex-col rounded-2xl border border-foreground/15 bg-foreground p-7 text-background">
+              <span className="grid size-11 place-items-center rounded-lg bg-background text-foreground"><ShoppingBag size={20} /></span>
+              <span className="mt-5 text-xs font-semibold tracking-widest opacity-70">入口 B · AI CONSUMER INTELLIGENCE</span>
+              <h2 className="mt-2 text-2xl font-semibold">AI 消费决策研究</h2>
+              <p className="mt-3 flex-1 text-sm leading-6 opacity-75">面向个人消费者，提供需求分析、产品研究、品牌口碑分析及智能购买决策建议。</p>
+              <p className="mt-4 text-xs opacity-60">需求分析 → 产品研究 → 品牌与口碑 → 购买建议</p>
+              <Button size="lg" variant="secondary" className="mt-6 self-start" asChild>
+                <Link to="/consumer">进入消费决策研究 <ArrowRight /></Link>
               </Button>
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-border bg-card p-5 shadow-xl shadow-primary/5">
-            <div className="flex items-center justify-between text-xs text-muted-foreground">
-              <span>证据评估 · 演示项目</span>
-              <span className="rounded-md bg-accent px-2 py-0.5 text-accent-foreground">实时联动</span>
-            </div>
-            <div className="mt-4 space-y-2.5">
-              {[
-                { tag: "间接证据", tone: "bg-accent text-primary", title: "Google × National Research Group 买家研究" },
-                { tag: "证据缺口", tone: "bg-muted text-muted-foreground", title: "40–60 岁工业采购人群 AI 使用情况" },
-                { tag: "证据缺口", tone: "bg-muted text-muted-foreground", title: "集装箱篷房实际采购行为" },
-              ].map((r) => (
-                <div key={r.title} className="flex items-center gap-3 rounded-lg border border-border p-3">
-                  <span className={`shrink-0 rounded px-2 py-0.5 text-xs font-medium ${r.tone}`}>{r.tag}</span>
-                  <span className="truncate text-sm">{r.title}</span>
-                </div>
-              ))}
-            </div>
-            <div className="mt-4 grid grid-cols-3 gap-2 text-center">
-              {[
-                ["2", "AI 平台"],
-                ["3", "证据类型"],
-                ["4", "联动模块"],
-              ].map(([v, l]) => (
-                <div key={l} className="rounded-lg bg-muted p-3">
-                  <div className="text-xl font-semibold">{v}</div>
-                  <div className="text-xs text-muted-foreground">{l}</div>
-                </div>
-              ))}
-            </div>
+            </article>
           </div>
         </div>
       </section>
 
       <section className="mx-auto max-w-6xl px-5 py-16 md:py-20">
-        <SectionTitle eyebrow="WHY" title="GEO 售前决策的三个难题" />
+        <SectionTitle eyebrow="WHY" title="品牌竞争力研究：GEO 售前决策的三个难题" />
         <div className="mt-10 grid gap-4 md:grid-cols-3">
           {PROBLEMS.map((p) => (
             <article key={p.title} className="rounded-xl border border-border bg-card p-6">
@@ -158,7 +140,7 @@ function LandingPage() {
 
       <section className="border-y border-border bg-card">
         <div className="mx-auto max-w-6xl px-5 py-16 md:py-20">
-          <SectionTitle eyebrow="CAPABILITIES" title="核心能力" />
+          <SectionTitle eyebrow="CAPABILITIES" title="品牌竞争力研究 · 核心能力" />
           <div className="mt-10 grid gap-4 sm:grid-cols-2">
             {CAPABILITIES.map((c) => (
               <Link
@@ -223,7 +205,7 @@ function LandingPage() {
 
       <footer className="border-t border-border">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-6 text-sm text-muted-foreground sm:flex-row sm:justify-between">
-          <span>AI Brand Intelligence Studio</span>
+          <span>GEO Buyer Evidence Studio</span>
           <span>演示版本 · 数据为模拟样例</span>
         </div>
       </footer>

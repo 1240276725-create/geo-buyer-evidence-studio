@@ -35,3 +35,5 @@ use the editor.
 - The proposal page, copy text and HTML export all render from the section model in `src/lib/proposal.ts`; why: the three outputs can never diverge.
 - Evidence rules (AI-metric claims need raw AI answers as direct evidence; indirect evidence never "supported") live in `evidenceRuleError`; why: industry reports must not prove brand AI metrics.
 - Agents are simulated UI (`AgentRunDialog`) and must be labelled as such; why: no real search or model calls exist.
+- The consumer flow (`/consumer/*`) uses its own in-memory store `src/lib/consumer-store.tsx` and deterministic scoring in `src/lib/consumer-calc.ts`; why: enterprise and consumer flows must never share data or outputs.
+- `WorkspaceShell` picks enterprise or consumer navigation by the `/consumer` path prefix; why: each direction shows only its own modules.

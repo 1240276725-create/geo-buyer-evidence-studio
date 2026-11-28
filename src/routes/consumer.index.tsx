@@ -1,0 +1,64 @@
+import { createFileRoute } from "@tanstack/react-router";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { NextStep, PageHeading, SectionHeading } from "@/components/workspace/headings";
+import { CONSUMER_FEATURES, type ConsumerNeeds } from "@/lib/consumer-data";
+import { useConsumer } from "@/lib/consumer-store";
+
+export const Route = createFileRoute("/consumer/")({
+  head: () => ({ meta: [{ title: "需求分析 · AI Consumer Intelligence" }, { name: "description", content: "DESC" }, { property: "og:title", content: "需求分析 · AI Consumer Intelligence" }, { property: "og:description", content: "DESC" }] }),
+  component: NeedsPage,
+});
+
+const PRIORITIES: ConsumerNeeds["priority"][] = ["价格", "性能", "口碑"];
+
+function NeedsPage() {
+  const { needs, setNeeds } = useConsumer();
+  const toggle = (f: string) =>
+    setNeeds({ ...needs, mustHave: needs.mustHave.includes(f) ? needs.mustHave.filter((x) => x !== f) : [...needs.mustHave, f] });
+  return (
+    <>
+      <PageHeading label="01 · NEEDS ANALYSIS" title="需求分析" description="描述购买需求、使用场景与预算，提取关键购买条件。后续产品研究和购买建议都读取这里的条件。" />
+      <section className="form-section">
+        <div className="form-grid">
+          <div>
+            <label className="field-label" htmlFor="c-category">想买的产品</label>
+            <Input id="c-category" value={needs.category} onChange={(e) => setNeeds({ ...needs, category: e.target.value })} />
+          </div>
+          <div>
+            <label className="field-label" htmlFor="c-budget">预算（元）</label>
+            <Input id="c-budget" type="number" min={0} value={needs.budget} onChange={(e) => setNeeds({ ...needs, budget: Math.max(0, Number(e.target.value) || 0) })} />
+          </div>
+          <div className="field-wide">
+            <label className="field-label" htmlFor="c-scenario">使用场景</label>
+            <Input id="c-scenario" value={needs.scenario} onChange={(e) => setNeeds({ ...needs, scenario: e.target.value })} />
+          </div>
+        </div>
+        <SectionHeading title="核心要求" subtitle="勾选必须具备的功能" />
+        <div className="flex flex-wrap gap-2">
+          {CONSUMER_FEATURES.map((f) => (
+            <Button key={f} type="button" size="sm" variant={needs.mustHave.includes(f) ? "default" : "outline"} aria-pressed={needs.mustHave.includes(f)} onClick={() => toggle(f)}>{f}</Button>
+          ))}
+        </div>
+        <SectionHeading title="最看重" />
+        <div className="flex flex-wrap gap-2">
+          {PRIORITIES.map((p) => (
+            <Button key={p} type="button" size="sm" variant={needs.priority === p ? "default" : "outline"} aria-pressed={needs.priority === p} onClick={() => setNeeds({ ...needs, priority: p })}>{p}</Button>
+          ))}
+        </div>
+      </section>
+      <section className="mt-6 rounded-xl border border-border bg-card p-5">
+        <SectionHeading title="已提取的关键购买条件" />
+        <ul className="space-y-1.5 text-sm leading-6">
+          <li>品类：{needs.category || "待填写"}</li>
+          <li>预算上限：{needs.budget.toLocaleString("zh-CN")} 元</li>
+          <li>场景：{needs.scenario || "待填写"}</li>
+          <li>必备功能：{needs.mustHave.length ? needs.mustHave.join("、") : "未指定"}</li>
+          <li>决策优先：{needs.priority}</li>
+        </ul>
+      </section>
+      <NextStep to="/consumer/products" title="下一步：产品研究" subtitle="按以上条件对比候选产品" />
+    </>
+  );
+}

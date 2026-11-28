@@ -3,6 +3,11 @@ import {
   ArrowUpRight,
   BarChart3,
   Briefcase,
+  Gauge,
+  ListChecks,
+  MessageSquareText,
+  PackageSearch,
+  ShoppingBag,
   ChevronDown,
   ChevronRight,
   CircleHelp,
@@ -21,6 +26,7 @@ import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useWorkspace } from "@/lib/workspace-store";
+import { useConsumer } from "@/lib/consumer-store";
 
 const NAV = [
   { path: "/dashboard", label: "项目总览", icon: LayoutDashboard, step: "" },
@@ -30,12 +36,22 @@ const NAV = [
   { path: "/proposal", label: "客户方案", icon: FileText, step: "04" },
   { path: "/history", label: "历史研究项目", icon: History, step: "" },
   { path: "/settings", label: "企业资料与设置", icon: Settings, step: "" },
-] as const;
+];
+
+const CONSUMER_NAV = [
+  { path: "/consumer", label: "需求分析", icon: ListChecks, step: "01" },
+  { path: "/consumer/products", label: "产品研究", icon: PackageSearch, step: "02" },
+  { path: "/consumer/reviews", label: "品牌与口碑分析", icon: MessageSquareText, step: "03" },
+  { path: "/consumer/decision", label: "购买决策建议", icon: Gauge, step: "04" },
+];
 
 export function WorkspaceShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const current = NAV.find((n) => n.path === pathname) ?? NAV[0];
+  const isConsumer = pathname === "/consumer" || pathname.startsWith("/consumer/");
+  const nav = isConsumer ? CONSUMER_NAV : NAV;
+  const current = nav.find((n) => n.path === pathname.replace(/\/$/, "")) ?? nav[0]!;
   const { project, setProject } = useWorkspace();
+  const { needs } = useConsumer();
   const [collapsed, setCollapsed] = useState(false);
   const [dialog, setDialog] = useState<null | "project" | "help">(null);
   const [draft, setDraft] = useState(project);
@@ -57,18 +73,18 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
           </span>
         </Link>
         <div className="workspace-label">
-          <span>研究工作台</span>
+          <span>{isConsumer ? "消费决策研究" : "品牌竞争力研究"}</span>
           <span className="small-tag">DEMO</span>
         </div>
         <nav className="nav-list">
-          {NAV.map((item) => (
+          {nav.map((item) => (
             <Button
               key={item.path}
               variant="ghost"
               asChild
-              className={`nav-item ${pathname === item.path ? "active" : ""}`}
+              className={`nav-item ${current.path === item.path ? "active" : ""}`}
             >
-              <Link to={item.path}>
+              <Link to={item.path} activeOptions={{ exact: true }}>
                 <item.icon size={19} />
                 <span>{item.label}</span>
                 <span className="nav-step">{item.step}</span>
@@ -77,17 +93,28 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
           ))}
         </nav>
         <div className="sidebar-project">
-          <div className="eyebrow">当前客户项目</div>
+          <div className="eyebrow">{isConsumer ? "当前购买需求" : "当前客户项目"}</div>
           <span className="project-symbol">
             <Briefcase size={18} />
           </span>
-          <strong>{project}</strong>
+          <strong>{isConsumer ? needs.category : project}</strong>
           <div>
-            <span className="status-dot" /> 售前进行中
+            <span className="status-dot" /> {isConsumer ? "演示购买需求" : "售前进行中"}
           </div>
-          <Button variant="ghost" className="project-manage" onClick={openProject}>
-            项目设置 <ArrowUpRight size={14} />
-          </Button>
+          {isConsumer ? (
+            <Button variant="ghost" className="project-manage" asChild>
+              <Link to="/dashboard">切换到品牌竞争力研究 <ArrowUpRight size={14} /></Link>
+            </Button>
+          ) : (
+            <Button variant="ghost" className="project-manage" asChild>
+              <Link to="/consumer">切换到消费决策研究 <ShoppingBag size={14} /></Link>
+            </Button>
+          )}
+          {!isConsumer && (
+            <Button variant="ghost" className="project-manage" onClick={openProject}>
+              项目设置 <ArrowUpRight size={14} />
+            </Button>
+          )}
         </div>
         <div className="sidebar-bottom">
           <Button variant="ghost" className="help-button" onClick={() => setDialog("help")}>
@@ -118,22 +145,24 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
             >
               <PanelLeft size={18} />
             </Button>
-            <span>AI Brand Intelligence Studio</span>
+            <span>{isConsumer ? "AI Consumer Intelligence" : "AI Brand Intelligence"}</span>
             <ChevronRight size={14} />
             <strong>{current.label}</strong>
           </div>
           <div className="topbar-project">
             <span className="status-dot" />
-            <span>{project}</span>
-            <Button variant="ghost" size="icon" aria-label="修改客户项目" onClick={openProject}>
-              <ChevronDown size={15} />
-            </Button>
+            <span>{isConsumer ? needs.category : project}</span>
+            {!isConsumer && (
+              <Button variant="ghost" size="icon" aria-label="修改客户项目" onClick={openProject}>
+                <ChevronDown size={15} />
+              </Button>
+            )}
           </div>
           <span className="topbar-avatar avatar">陈</span>
         </header>
         <main className="page-content">{children}</main>
         <footer className="workspace-footer">
-          <span>AI Brand Intelligence Studio</span>
+          <span>GEO Buyer Evidence Studio</span>
           <span>
             <span className="status-dot" /> 演示工作空间 <span className="footer-divider">/</span> v0.1
           </span>

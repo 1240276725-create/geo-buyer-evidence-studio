@@ -16,6 +16,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
 import { WorkspaceShell } from "@/components/workspace/WorkspaceShell";
 import { WorkspaceProvider } from "@/lib/workspace-store";
+import { ConsumerProvider } from "@/lib/consumer-store";
 
 function NotFoundComponent() {
   return (
@@ -131,6 +132,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <WorkspaceProvider>
+        <ConsumerProvider>
         {isLanding ? (
           <Outlet />
         ) : (
@@ -140,6 +142,7 @@ function RootComponent() {
           </WorkspaceShell>
         )}
         <Toaster position="top-center" />
+        </ConsumerProvider>
       </WorkspaceProvider>
     </QueryClientProvider>
   );
