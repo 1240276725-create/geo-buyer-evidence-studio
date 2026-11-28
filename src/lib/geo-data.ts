@@ -35,6 +35,10 @@ export type EvidenceType = "direct" | "indirect" | "gap";
 export type VerificationStatus = "supported" | "partial" | "unverified" | "contradicted";
 
 export type Evidence = {
+  reliability?: string;
+  relevance?: string;
+  recency?: string;
+  retrievalSourceId?: string;
   id: string;
   title: string;
   source: string;
@@ -83,6 +87,10 @@ export type CompanyProfile = {
 };
 
 export type HistorySnapshot = {
+  researchQuestions?: import("./buyer-research").ResearchQuestion[];
+  researchSources?: import("./buyer-research").ResearchSource[];
+  researchCompleted?: string[];
+  researchSyncSignature?: string;
   id: string;
   name: string;
   savedAt: string;

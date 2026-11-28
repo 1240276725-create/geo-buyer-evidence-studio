@@ -36,6 +36,7 @@ import { AI_PLATFORMS, DEFAULT_DIAGNOSIS_SETUP } from "@/lib/diagnosis-platforms
 import { PLATFORM_LOGOS } from "@/lib/platform-assets";
 import { displayValue, useLanguage } from "@/lib/i18n";
 import { cloneDefaultAnswers, cloneDefaultMonitoring, useWorkspace } from "@/lib/workspace-store";
+import { diagnosisSignature } from "@/lib/buyer-research";
 
 export const Route = createFileRoute("/diagnosis")({
   head: () => ({
@@ -88,6 +89,8 @@ function DiagnosisPage() {
     setDiagnosisSetup: setSetup,
     reportCompetitors,
     setReportCompetitors,
+    researchSyncSignature,
+    syncDiagnosisToResearch,
   } = useWorkspace();
   const [editing, setEditing] = useState(false);
   const [filter, setFilter] = useState("all");
@@ -1038,7 +1041,35 @@ function DiagnosisPage() {
         <section className="diagnosis-section">
           <SectionHeading
             title={t("传递给买家调研的待核验问题", "Claims to verify in buyer research")}
+            extra={
+              <Button
+                disabled={researchSyncSignature === diagnosisSignature(monitoring, answerSamples)}
+                onClick={syncDiagnosisToResearch}
+              >
+                {researchSyncSignature === diagnosisSignature(monitoring, answerSamples) ? (
+                  <Check />
+                ) : (
+                  <ArrowRight />
+                )}
+                {researchSyncSignature === diagnosisSignature(monitoring, answerSamples)
+                  ? t("已同步至买家调研", "Synced to buyer research")
+                  : t("同步至买家调研", "Sync to buyer research")}
+              </Button>
+            }
           />
+          {researchSyncSignature && (
+            <p className="text-sm text-muted-foreground" role="status">
+              {researchSyncSignature === diagnosisSignature(monitoring, answerSamples)
+                ? t(
+                    "问题、原始回答和指标已同步；同一份诊断不会重复同步。",
+                    "Questions, original answers and metrics synced. The same report cannot be synced twice.",
+                  )
+                : t(
+                    "诊断数据已变化，可同步更新关联记录。",
+                    "Diagnosis changed. Sync to update linked records.",
+                  )}
+            </p>
+          )}
           <ol className="claim-list">
             {buildResearchClaims(diagnose(monitoring)).map((c, i) => (
               <li key={c.id}>

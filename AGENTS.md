@@ -42,3 +42,5 @@ use the editor.
 - The AI product catalogue lives in `src/lib/diagnosis-platforms.ts`, and demo records are generated and counted in `geo-calc.ts`; why: product-level selections and traceable fixtures must not imply live integrations.
 - `LanguageProvider` and `useLanguage` supply a reusable locale mechanism without mutating business values; why: translation must leave entered data and computed metrics unchanged.
 - Platform logo assets originate from the MIT-licensed LobeHub icons catalogue and use asset pointers; why: previews and deployments share stable local asset references.
+- Buyer research questions and sources are shared workspace records; explicit diagnosis sync stores immutable answer/metric snapshots and a report signature; why: research edits survive navigation and repeated sync cannot duplicate the same report.
+- Buyer research synthesis and report export use `src/lib/buyer-research.ts` and only linked evidence; why: unknown, indirect and conflicting evidence cannot become unsupported facts, and no retrieval or model call is implied.

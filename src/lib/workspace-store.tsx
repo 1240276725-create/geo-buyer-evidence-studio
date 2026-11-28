@@ -14,6 +14,13 @@ import {
 } from "./geo-data";
 
 import { DEFAULT_DIAGNOSIS_SETUP, type DiagnosisSetup } from "./diagnosis-platforms";
+import {
+  defaultResearchQuestions,
+  diagnosisSignature,
+  syncResearchQuestions,
+  type ResearchQuestion,
+  type ResearchSource,
+} from "./buyer-research";
 
 export function cloneDefaultMonitoring() {
   return DEFAULT_MONITORING.map((row) => ({ ...row }));
@@ -39,6 +46,13 @@ export function cloneDefaultQuote(): QuoteConfig {
 function cloneSnapshot(snapshot: HistorySnapshot): HistorySnapshot {
   return {
     ...snapshot,
+    ...(snapshot.researchQuestions
+      ? { researchQuestions: structuredClone(snapshot.researchQuestions) }
+      : {}),
+    ...(snapshot.researchSources
+      ? { researchSources: structuredClone(snapshot.researchSources) }
+      : {}),
+    ...(snapshot.researchCompleted ? { researchCompleted: [...snapshot.researchCompleted] } : {}),
     ...(snapshot.diagnosisSetup
       ? { diagnosisSetup: structuredClone(snapshot.diagnosisSetup) }
       : {}),
@@ -75,6 +89,14 @@ function demoArchive(): HistorySnapshot {
 }
 
 type Workspace = {
+  researchQuestions: ResearchQuestion[];
+  setResearchQuestions: (value: ResearchQuestion[]) => void;
+  researchSources: ResearchSource[];
+  setResearchSources: (value: ResearchSource[]) => void;
+  researchCompleted: string[];
+  setResearchCompleted: (value: string[]) => void;
+  researchSyncSignature: string;
+  syncDiagnosisToResearch: () => void;
   diagnosisSetup: DiagnosisSetup;
   setDiagnosisSetup: (value: DiagnosisSetup) => void;
   reportCompetitors: DiagnosisSetup["competitors"];
@@ -101,6 +123,12 @@ const WorkspaceContext = createContext<Workspace | null>(null);
 
 /** One in-memory source for every module; refresh restores the labelled demo defaults. */
 export function WorkspaceProvider({ children }: { children: ReactNode }) {
+  const [researchQuestions, setResearchQuestions] = useState<ResearchQuestion[]>(() =>
+    defaultResearchQuestions(DEFAULT_MONITORING),
+  );
+  const [researchSources, setResearchSources] = useState<ResearchSource[]>([]);
+  const [researchCompleted, setResearchCompleted] = useState<string[]>([]);
+  const [researchSyncSignature, setResearchSyncSignature] = useState("");
   const [diagnosisSetup, setDiagnosisSetup] = useState<DiagnosisSetup>(() =>
     structuredClone(DEFAULT_DIAGNOSIS_SETUP),
   );
@@ -115,8 +143,22 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [config, setConfig] = useState<QuoteConfig>(cloneDefaultQuote);
   const [history, setHistory] = useState<HistorySnapshot[]>(() => [demoArchive()]);
 
+  const syncDiagnosisToResearch = () => {
+    const signature = diagnosisSignature(monitoring, answerSamples);
+    if (signature === researchSyncSignature) return;
+    setResearchQuestions((current) =>
+      syncResearchQuestions(current, monitoring, answerSamples, new Date().toISOString()),
+    );
+    setResearchSyncSignature(signature);
+    setResearchCompleted([]);
+  };
+
   const saveSnapshot = () => {
     const snapshot: HistorySnapshot = {
+      researchQuestions: structuredClone(researchQuestions),
+      researchSources: structuredClone(researchSources),
+      researchCompleted: [...researchCompleted],
+      researchSyncSignature,
       diagnosisSetup: structuredClone(diagnosisSetup),
       reportCompetitors: structuredClone(reportCompetitors),
       id: crypto.randomUUID(),
@@ -155,6 +197,12 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       },
     );
     setEvidence(snapshot.evidence);
+    setResearchQuestions(
+      snapshot.researchQuestions ?? defaultResearchQuestions(snapshot.monitoring),
+    );
+    setResearchSources(snapshot.researchSources ?? []);
+    setResearchCompleted(snapshot.researchCompleted ?? []);
+    setResearchSyncSignature(snapshot.researchSyncSignature ?? "");
     setConfig(snapshot.config);
   };
 
@@ -163,6 +211,14 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo(
     () => ({
+      researchQuestions,
+      setResearchQuestions,
+      researchSources,
+      setResearchSources,
+      researchCompleted,
+      setResearchCompleted,
+      researchSyncSignature,
+      syncDiagnosisToResearch,
       diagnosisSetup,
       setDiagnosisSetup,
       reportCompetitors,
@@ -185,6 +241,10 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       deleteSnapshot,
     }),
     [
+      researchQuestions,
+      researchSources,
+      researchCompleted,
+      researchSyncSignature,
       diagnosisSetup,
       reportCompetitors,
       project,
