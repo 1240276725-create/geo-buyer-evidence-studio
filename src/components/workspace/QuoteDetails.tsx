@@ -56,7 +56,7 @@ export function QuoteDetails({ config }: { config: QuoteConfig }) {
         </table>
       </div>
       <p className="table-footnote">
-        {t(`内容覆盖周期：${config.contentMonths} 个月（不参与计费）。PR 金额待确认，不计入已确认小计。演示价格，人民币不含税。`, `Content period: ${config.contentMonths} months (not a billing multiplier). PR pricing is pending and excluded from the confirmed subtotal. Demo prices in CNY, excluding tax.`)}
+        {t(`内容覆盖周期：${config.contentMonths} 个月（不参与计费）。监测费按所选模型周单价之和 × 周数计算。PR 金额待确认，不计入已确认小计。暂定服务演示价格，非模型官方价格，人民币不含税。`, `Content period: ${config.contentMonths} months (not a billing multiplier). Monitoring fee is the sum of selected model weekly rates × weeks. PR pricing is pending and excluded from the confirmed subtotal. Provisional demo service prices, not official model prices, in CNY excluding tax.`)}
       </p>
     </>
   );

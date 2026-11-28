@@ -65,6 +65,7 @@ export type QuoteConfig = {
   languages: string[];
   contentMonths: number;
   weeks: number;
+  monitoringPlatforms?: import("./diagnosis-platforms").PlatformId[];
   pr: PrStatus;
   selectedServices: QuoteServiceKey[];
   serviceQuantities: {
@@ -301,6 +302,7 @@ export const DEFAULT_QUOTE: QuoteConfig = {
   languages: ["英语", "西班牙语", "法语"],
   contentMonths: 3,
   weeks: 2,
+  monitoringPlatforms: ["chatgpt", "google-search"],
   pr: "待确认",
   selectedServices: ["content", "monitoring"],
   serviceQuantities: { diagnosis: 1, knowledge: 1, thirdParty: 6 },

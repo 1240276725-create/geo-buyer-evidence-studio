@@ -1,6 +1,6 @@
 import { SERVICE_CATALOG, type QuoteConfig, type QuoteServiceKey } from "./geo-data";
 import { displayValue, type Locale } from "./i18n";
-import type { QuoteLine } from "./geo-calc";
+import { quoteMonitoringModels, type QuoteLine } from "./geo-calc";
 
 const EN: Record<QuoteServiceKey, { name: string; description: string; delivery: string; acceptance: string; duration: string; unit: string }> = {
   diagnosis: { name: "GEO Brand Diagnosis", description: "Establish a cross-platform baseline with consistent questions, sampling and brand recognition rules.", delivery: "Brand AI search diagnosis report", acceptance: "Original questions, answer samples, counting rules and issue list", duration: "1 week", unit: "project" },
@@ -17,9 +17,13 @@ export function servicePresentation(key: QuoteServiceKey, locale: Locale) {
 }
 
 export function quoteLineDetail(line: QuoteLine, config: QuoteConfig, locale: Locale): string {
+  if (line.key === "monitoring") {
+    const models = quoteMonitoringModels(config);
+    if (!models.length) return locale === "en" ? "No AI models selected · monitoring fee CNY 0" : "未选择 AI 模型 · 监测费用 0 元";
+    return models.map((model) => `${model.name}：${money(model.weeklyPrice, locale)} / ${locale === "en" ? "week" : "周"} × ${line.quantity} ${locale === "en" ? "weeks" : "周"} = ${money(model.amount, locale)}`).join(locale === "en" ? "; " : "；");
+  }
   if (locale === "zh") return line.detail;
   if (line.key === "content") return `${config.scenes} scenarios × ${new Set(config.languages).size} languages`;
-  if (line.key === "monitoring") return `${line.quantity} weeks · ChatGPT / Google AI`;
   return `${line.quantity} ${servicePresentation(line.key, locale).unit}`;
 }
 

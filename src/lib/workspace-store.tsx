@@ -38,6 +38,7 @@ export function cloneDefaultQuote(): QuoteConfig {
   return {
     ...DEFAULT_QUOTE,
     languages: [...DEFAULT_QUOTE.languages],
+    monitoringPlatforms: [...(DEFAULT_QUOTE.monitoringPlatforms ?? [])],
     selectedServices: [...DEFAULT_QUOTE.selectedServices],
     serviceQuantities: { ...DEFAULT_QUOTE.serviceQuantities },
   };
@@ -67,6 +68,7 @@ function cloneSnapshot(snapshot: HistorySnapshot): HistorySnapshot {
     config: {
       ...snapshot.config,
       languages: [...snapshot.config.languages],
+      ...(snapshot.config.monitoringPlatforms ? { monitoringPlatforms: [...snapshot.config.monitoringPlatforms] } : {}),
       selectedServices: [...snapshot.config.selectedServices],
       serviceQuantities: { ...snapshot.config.serviceQuantities },
     },
@@ -177,6 +179,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       config: {
         ...config,
         languages: [...config.languages],
+        ...(config.monitoringPlatforms ? { monitoringPlatforms: [...config.monitoringPlatforms] } : {}),
         selectedServices: [...config.selectedServices],
         serviceQuantities: { ...config.serviceQuantities },
       },

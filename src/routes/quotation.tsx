@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NextStep, PageHeading, SectionHeading } from "@/components/workspace/headings";
 import { QuoteDetails } from "@/components/workspace/QuoteDetails";
-import { calcQuote, diagnose, formatRate, scopeQuoteConfig, toCount } from "@/lib/geo-calc";
+import { calcQuote, diagnose, formatRate, MONITORING_WEEKLY_PRICES, scopeQuoteConfig, toCount } from "@/lib/geo-calc";
+import { AI_PLATFORMS } from "@/lib/diagnosis-platforms";
 import { CONTENT_MONTH_OPTIONS, LANGUAGE_OPTIONS, PR_OPTIONS, type PrStatus } from "@/lib/geo-data";
 import { cloneDefaultQuote, useWorkspace } from "@/lib/workspace-store";
 import { displayValue, useLanguage } from "@/lib/i18n";
@@ -18,10 +19,10 @@ export const Route = createFileRoute("/quotation")({
       { title: "服务报价 · AI Brand Intelligence Studio" },
       {
         name: "description",
-        content: "配置采购场景、语种、内容覆盖周期与监测周期，自动计算 GEO 服务报价。",
+        content: "配置采购场景、语种、AI 模型与监测周期，按模型演示周单价自动计算 GEO 服务报价。",
       },
       { property: "og:title", content: "服务报价 · AI Brand Intelligence Studio" },
-      { property: "og:description", content: "按场景 × 语种自动计算内容页数、内容费用与监测费用。" },
+      { property: "og:description", content: "按场景 × 语种计算内容费用，按所选 AI 模型周单价与监测周期计算演示监测费用。" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -141,6 +142,33 @@ function QuotationPage() {
             <p className="field-description">{t("完成全部核心采购场景及多语言内容建设所需时间，不参与费用计算", "Time to complete scenario and multilingual content; not a billing multiplier")}</p>
           </div>
           <div>
+            <span className="field-label">{t("监测 AI 模型", "AI models to monitor")}</span>
+            <div className="grid gap-2 sm:grid-cols-2" role="group" aria-label={t("监测 AI 模型", "AI models to monitor")}>
+              {AI_PLATFORMS.map((model) => (
+                <label key={model.id} className="flex min-w-0 cursor-pointer items-start gap-2 border border-border px-3 py-2">
+                  <input
+                    type="checkbox"
+                    className="mt-1 shrink-0"
+                    aria-label={model.name}
+                    checked={config.monitoringPlatforms?.includes(model.id) ?? false}
+                    onChange={(e) => setConfig({
+                      ...config,
+                      monitoringPlatforms: e.target.checked
+                        ? AI_PLATFORMS.filter((item) => item.id === model.id || config.monitoringPlatforms?.includes(item.id)).map((item) => item.id)
+                        : (config.monitoringPlatforms ?? []).filter((id) => id !== model.id),
+                    })}
+                  />
+                  <span className="min-w-0 text-sm wrap-anywhere">
+                    <span className="block font-medium">{locale === "zh" && "zhName" in model ? model.zhName : model.name}</span>
+                    <span className="text-xs text-muted-foreground">{money(MONITORING_WEEKLY_PRICES[model.id], locale)} / {t("周 · 演示", "week · demo")}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+            <p className="field-description">{t("暂定服务演示单价，非模型官方价格。监测费用 = 所选模型周单价之和 × 监测周数；不影响内容费用。", "Provisional demo service rates, not official model prices. Monitoring fee = sum of selected weekly rates × monitoring weeks; content fees are unchanged.")}</p>
+            {q.monitoringModels.length === 0 && <p className="mt-2 text-sm text-muted-foreground">{t("未选择 AI 模型，监测费用为 0 元。", "No AI models selected; monitoring fee is CNY 0.")}</p>}
+          </div>
+          <div>
             <label className="field-label" htmlFor="weeks">
               {t("专项监测周期（周）", "Monitoring period (weeks)")}
             </label>
@@ -166,6 +194,14 @@ function QuotationPage() {
           <div className="summary-row">
             <span>{t("服务语种", "Service languages")}</span>
             <strong>{serviceLanguages(config, locale)}</strong>
+          </div>
+          <div className="summary-row">
+            <span>{t("监测 AI 模型", "AI models to monitor")}</span>
+            <strong className="min-w-0 wrap-anywhere">{q.monitoringModels.map((model) => model.name).join(" / ") || t("未选择", "Not selected")}</strong>
+          </div>
+          <div className="summary-row">
+            <span>{t("监测周单价合计", "Combined weekly rate")}</span>
+            <strong>{money(q.monitoringWeeklyPrice, locale)} / {t("周", "week")}</strong>
           </div>
           <div className="summary-row">
             <span>{t("专项监测周期", "Monitoring period")}</span>

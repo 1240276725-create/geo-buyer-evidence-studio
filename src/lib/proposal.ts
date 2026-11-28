@@ -127,12 +127,12 @@ export function buildProposal(input: {
       }),
     ] },
     { id: "budget", title: t("服务报价", "Service Pricing"), blocks: [
-      { kind: "p", text: t(`需求配置：${quote.scenes} 个核心采购场景；${serviceLanguages(config, locale)}；共 ${quote.pages} 页内容；内容覆盖 ${config.contentMonths} 个月；专项监测 ${quote.weeks} 周。`, `Scope: ${quote.scenes} core purchasing scenarios; ${serviceLanguages(config, locale)}; ${quote.pages} content pages; content period ${config.contentMonths} months; monitoring ${quote.weeks} weeks.`) },
+      { kind: "p", text: t(`需求配置：${quote.scenes} 个核心采购场景；${serviceLanguages(config, locale)}；共 ${quote.pages} 页内容；内容覆盖 ${config.contentMonths} 个月；专项监测 ${quote.weeks} 周；监测 AI 模型：${quote.monitoringModels.map((model) => model.name).join(" / ") || "未选择"}。`, `Scope: ${quote.scenes} core purchasing scenarios; ${serviceLanguages(config, locale)}; ${quote.pages} content pages; content period ${config.contentMonths} months; monitoring ${quote.weeks} weeks; AI models: ${quote.monitoringModels.map((model) => model.name).join(" / ") || "Not selected"}.`) },
       { kind: "table", head: [t("服务项目", "Service"), t("数量", "Quantity"), t("单价", "Unit price"), t("金额", "Amount")], rows: [
         ...quote.lines.map((l) => { const s = servicePresentation(l.key, locale); return [s.name, `${l.quantity} ${s.unit}（${quoteLineDetail(l, config, locale)}）`, `${money(l.unitPrice, locale)} / ${s.unit}`, money(l.amount, locale)]; }),
         [t("PR 服务", "PR service"), value(config.pr), t("待确认", "To be confirmed"), config.pr === "不包含" ? "—" : t("待确认", "To be confirmed")],
       ], foot: [t("已确认小计", "Confirmed subtotal"), "", "", money(quote.subtotal, locale)] },
-      { kind: "p", note: true, text: t("演示价格，人民币不含税。PR 待确认金额不计入已确认小计，内容覆盖周期不参与计费；费用与交付内容须经双方确认。", "Demo prices in CNY, excluding tax. Unconfirmed PR costs are excluded; the content period is not a billing multiplier. Fees and deliverables require agreement.") },
+      { kind: "p", note: true, text: t("暂定服务演示价格，非模型官方价格，人民币不含税。监测费 = 所选模型周单价之和 × 监测周数。PR 待确认金额不计入已确认小计，内容覆盖周期不参与计费；费用与交付内容须经双方确认。", "Provisional demo service prices, not official model prices, in CNY excluding tax. Monitoring fee = sum of selected model weekly rates × monitoring weeks. Unconfirmed PR costs are excluded; the content period is not a billing multiplier. Fees and deliverables require agreement.") },
     ] },
 
   ];

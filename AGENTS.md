@@ -49,3 +49,4 @@ use the editor.
 
 - Quotation and proposal apply scopeQuoteConfig before calculating displayed fees; why: legacy catalogue selections in snapshots must not produce hidden charges after the catalogue UI is removed.
 - Client proposal sections are diagnosis, buyer research (including evidence), and pricing only; why: page, copy and exports must share the same three-part structure.
+- Monitoring model selections live in QuoteConfig, independently of diagnosis targets; geo-calc owns provisional per-model weekly rates and service-labels renders their breakdown; why: scope changes, snapshots and proposal exports must share fees without changing diagnostic data.

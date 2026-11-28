@@ -6,11 +6,36 @@ import type {
   QuoteServiceKey,
   VerificationStatus,
 } from "./geo-data";
-import { SERVICE_CATALOG } from "./geo-data";
-import { AI_PLATFORMS } from "./diagnosis-platforms";
+import { DEFAULT_QUOTE, SERVICE_CATALOG } from "./geo-data";
+import { AI_PLATFORMS, type PlatformId } from "./diagnosis-platforms";
 
 export const PRICE_PER_PAGE = 180;
 export const PRICE_PER_WEEK = 12000;
+/** Provisional service demo rates, not AI vendors' official prices. */
+export const MONITORING_WEEKLY_PRICES: Record<PlatformId, number> = {
+  chatgpt: 5000,
+  gemini: 4500,
+  "google-search": 7000,
+  claude: 5500,
+  perplexity: 6000,
+  copilot: 4000,
+  deepseek: 2500,
+  doubao: 3000,
+  qwen: 2800,
+  kimi: 3200,
+  ernie: 3500,
+  yuanbao: 3300,
+  glm: 2600,
+};
+
+export function quoteMonitoringModels(config: QuoteConfig) {
+  const selected = new Set(config.monitoringPlatforms ?? DEFAULT_QUOTE.monitoringPlatforms ?? []);
+  return AI_PLATFORMS.filter((model) => selected.has(model.id)).map((model) => ({
+    ...model,
+    weeklyPrice: MONITORING_WEEKLY_PRICES[model.id],
+    amount: MONITORING_WEEKLY_PRICES[model.id] * toCount(config.weeks),
+  }));
+}
 export const NO_DATA = "暂无有效数据";
 
 const isCount = (n: number) => Number.isSafeInteger(n) && n >= 0;
@@ -284,7 +309,7 @@ export type QuoteLine = {
 
 /** Scope-only presentation excludes legacy catalogue selections, including archived ones. */
 export function scopeQuoteConfig(config: QuoteConfig): QuoteConfig {
-  return { ...config, selectedServices: ["content", "monitoring"] };
+  return { ...config, monitoringPlatforms: quoteMonitoringModels(config).map((model) => model.id), selectedServices: ["content", "monitoring"] };
 }
 
 export function calcQuote(config: QuoteConfig) {
@@ -293,7 +318,9 @@ export function calcQuote(config: QuoteConfig) {
   const languageCount = new Set(config.languages).size;
   const pages = scenes * languageCount;
   const contentFee = pages * PRICE_PER_PAGE;
-  const monitoringFee = weeks * PRICE_PER_WEEK;
+  const monitoringModels = quoteMonitoringModels(config);
+  const monitoringWeeklyPrice = monitoringModels.reduce((sum, model) => sum + model.weeklyPrice, 0);
+  const monitoringFee = weeks * monitoringWeeklyPrice;
   const selected = new Set(config.selectedServices);
   const lines: QuoteLine[] = [];
   SERVICE_CATALOG.forEach((service) => {
@@ -308,9 +335,10 @@ export function calcQuote(config: QuoteConfig) {
       service.key === "content"
         ? `${scenes} 个场景 × ${languageCount} 个语种`
         : service.key === "monitoring"
-          ? `${weeks} 周 · ChatGPT / Google AI`
+          ? `${weeks} 周 · ${monitoringModels.map((model) => model.name).join(" / ") || "未选择 AI 模型"}`
           : `${quantity} ${service.unit}`;
-    lines.push({ ...service, quantity, amount: quantity * service.unitPrice, detail });
+    const unitPrice = service.key === "monitoring" ? monitoringWeeklyPrice : service.unitPrice;
+    lines.push({ ...service, unitPrice, quantity, amount: quantity * unitPrice, detail });
   });
   return {
     scenes,
@@ -319,6 +347,8 @@ export function calcQuote(config: QuoteConfig) {
     pages,
     contentFee,
     monitoringFee,
+    monitoringWeeklyPrice,
+    monitoringModels,
     prAmount: null as number | null,
     lines,
     subtotal: lines.reduce((sum, line) => sum + line.amount, 0),
