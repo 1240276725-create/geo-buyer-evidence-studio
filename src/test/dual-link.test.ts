@@ -22,3 +22,21 @@ describe("B/C dual link", () => {
     expect(mergeReturnedEvidence(once, ev)).toHaveLength(once.length);
   });
 });
+
+import { linkedCandidates, researchMetrics, scoreProducts as score } from "@/lib/consumer-calc";
+import { DEFAULT_NEEDS } from "@/lib/consumer-data";
+
+describe("C-side research derived from B sync", () => {
+  it("candidates are the synced brand plus B competitors, with data pending", () => {
+    const c = linkedCandidates({ ...brief, competitors: ["X", "Y"] }, []);
+    expect(c.map((p) => p.brand)).toEqual(["B", "X", "Y"]);
+    expect(c.every((p) => p.price === null)).toBe(true);
+    expect(score(DEFAULT_NEEDS, c, []).every((s) => s.total === null)).toBe(true);
+  });
+  it("metrics follow requirements and priority order", () => {
+    const m = researchMetrics({ ...DEFAULT_NEEDS, mustHave: ["抗风"], priority: "价格" });
+    expect(m[0]!.key).toBe("price");
+    expect(m.some((x) => x.label === "抗风")).toBe(true);
+    expect(researchMetrics({ ...DEFAULT_NEEDS, priority: "口碑" })[0]!.key).toBe("reputation");
+  });
+});

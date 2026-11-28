@@ -1,6 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Check, RefreshCw } from "lucide-react";
+import { useEffect } from "react";
 import { toast } from "sonner";
+import { linkedCandidates, linkedReviews } from "@/lib/consumer-calc";
 
 import { Button } from "@/components/ui/button";
 import { SectionHeading } from "@/components/workspace/headings";
@@ -53,21 +55,48 @@ export function StatusChip({ status }: { status: LinkStatus }) {
   return <span className="small-tag" data-testid="link-status">{t(zh, en)}</span>;
 }
 
+/** Builds the brief from the shared workspace and turns it into structured consumer research input. */
+export function useApplyBrief() {
+  const ws = useWorkspace();
+  const { setBrief, setResults, setReturnedAt } = useDualLink();
+  const c = useConsumer();
+  return () => {
+    const b = buildBrief({ ...currentBriefInput(ws), project: ws.project, questions: ws.researchQuestions, samples: ws.answerSamples, now: new Date().toISOString() });
+    setBrief(b);
+    setResults([]);
+    setReturnedAt("");
+    const next = { ...c.needs, mustHave: [...c.needs.mustHave], category: `${b.product} · ${b.market}`, scenario: `${b.industry}采购：比较 ${[b.brand, ...b.competitors].join("、")}` };
+    c.setNeeds(next);
+    c.setSyncedNeeds({ ...next, mustHave: [...next.mustHave] });
+    const products = linkedCandidates(b, c.products);
+    c.setProducts(products);
+    c.setReviews(linkedReviews(products, c.reviews));
+  };
+}
+
+/** Keeps the C side current: when the same B project changes (competitors, questions, answers), re-apply automatically. */
+export function LinkAutoSync() {
+  const { brief } = useDualLink();
+  const { stale, mismatch } = useLinkStatus();
+  const apply = useApplyBrief();
+  useEffect(() => {
+    if (brief && stale && !mismatch) apply();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [brief, stale, mismatch]);
+  return null;
+}
+
 /** B-side: send the current brand research object to the buyer (C) side and show returned evidence. */
 export function BrandLinkPanel() {
   const ws = useWorkspace();
-  const { brief, setBrief, setResults, setReturnedAt, returnedAt } = useDualLink();
-  const { needs, setNeeds } = useConsumer();
+  const { brief, returnedAt } = useDualLink();
+  const apply = useApplyBrief();
   const { t } = useLanguage();
   const { status } = useLinkStatus();
   const returned = ws.evidence.filter((e) => e.id.startsWith(LINK_EVIDENCE_PREFIX));
 
   const sync = () => {
-    const b = buildBrief({ ...currentBriefInput(ws), project: ws.project, questions: ws.researchQuestions, samples: ws.answerSamples, now: new Date().toISOString() });
-    setBrief(b);
-    setResults([]);
-    setReturnedAt("");
-    setNeeds({ ...needs, category: `${b.product} · ${b.market}`, scenario: `${b.industry}采购：比较 ${b.brand} 与 ${b.competitors.join("、")}` });
+    apply();
     toast.success(t("已同步至买家研究", "Synced to buyer research"));
   };
 

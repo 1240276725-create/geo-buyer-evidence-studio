@@ -18,6 +18,7 @@ import { WorkspaceShell } from "@/components/workspace/WorkspaceShell";
 import { WorkspaceProvider } from "@/lib/workspace-store";
 import { LanguageProvider } from "@/lib/i18n";
 import { ConsumerProvider } from "@/lib/consumer-store";
+import { LinkAutoSync } from "@/components/link/BrandLinkPanel";
 import { DualLinkProvider } from "@/lib/dual-link-store";
 
 function NotFoundComponent() {
@@ -144,6 +145,7 @@ function RootComponent() {
         <WorkspaceProvider>
           <ConsumerProvider>
           <DualLinkProvider>
+          <LinkAutoSync />
             {isLanding ? (
               <Outlet />
             ) : (

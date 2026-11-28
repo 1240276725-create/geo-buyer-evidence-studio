@@ -11,9 +11,12 @@ export type ConsumerProduct = {
   id: string;
   name: string;
   brand: string;
-  price: number;
-  performance: number; // 0-100 demo score
+  price: number | null; // null = 待补充
+  performance: number | null; // 0-100 demo score, null = 待补充
   features: string[];
+  /** Linked (B-synced) candidates record each requirement explicitly; a missing key means 待补充. */
+  featureStatus?: Record<string, "yes" | "no">;
+  role?: "brand" | "competitor";
   pros: string;
   cons: string;
 };
@@ -21,9 +24,11 @@ export type ConsumerProduct = {
 export type ReviewSummary = {
   productId: string;
   brandBackground: string;
-  rating: number; // 0-5 demo rating
+  rating: number | null; // 0-5 demo rating, null = 待补充
   positive: string;
   issues: string;
+  focus?: string;
+  controversy?: string;
   risk: "低" | "中" | "高";
 };
 

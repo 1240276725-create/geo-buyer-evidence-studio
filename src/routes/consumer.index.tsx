@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,7 +16,15 @@ export const Route = createFileRoute("/consumer/")({
 const PRIORITIES: ConsumerNeeds["priority"][] = ["价格", "性能", "口碑"];
 
 function NeedsPage() {
-  const { needs, setNeeds } = useConsumer();
+  const { needs, setNeeds, syncedNeeds } = useConsumer();
+  const [custom, setCustom] = useState("");
+  const options = [...new Set([...CONSUMER_FEATURES, ...needs.mustHave, ...(syncedNeeds?.mustHave ?? [])])];
+  const addCustom = () => {
+    const v = custom.trim();
+    if (v && !needs.mustHave.includes(v)) setNeeds({ ...needs, mustHave: [...needs.mustHave, v] });
+    setCustom("");
+  };
+  const changed = syncedNeeds && JSON.stringify(syncedNeeds) !== JSON.stringify(needs);
   const toggle = (f: string) =>
     setNeeds({ ...needs, mustHave: needs.mustHave.includes(f) ? needs.mustHave.filter((x) => x !== f) : [...needs.mustHave, f] });
   return (
@@ -39,10 +48,14 @@ function NeedsPage() {
         </div>
         <SectionHeading title="核心要求" subtitle="勾选必须具备的功能" />
         <div className="flex flex-wrap gap-2">
-          {CONSUMER_FEATURES.map((f) => (
+          {options.map((f) => (
             <Button key={f} type="button" size="sm" variant={needs.mustHave.includes(f) ? "default" : "outline"} aria-pressed={needs.mustHave.includes(f)} onClick={() => toggle(f)}>{f}</Button>
           ))}
         </div>
+        <form className="mt-3 flex max-w-md gap-2" onSubmit={(e) => { e.preventDefault(); addCustom(); }}>
+          <Input aria-label="添加核心要求" placeholder="添加核心要求，如：抗风等级" value={custom} onChange={(e) => setCustom(e.target.value)} />
+          <Button type="submit" variant="outline">添加</Button>
+        </form>
         <SectionHeading title="最看重" />
         <div className="flex flex-wrap gap-2">
           {PRIORITIES.map((p) => (
@@ -51,12 +64,12 @@ function NeedsPage() {
         </div>
       </section>
       <section className="mt-6 rounded-xl border border-border bg-card p-5">
-        <SectionHeading title="已提取的关键购买条件" />
+        <SectionHeading title="已提取的关键购买条件" subtitle="后续研究指标、对比维度、口碑主题和购买建议均由这些条件生成" extra={changed ? <Button size="sm" variant="outline" onClick={() => setNeeds({ ...syncedNeeds, mustHave: [...syncedNeeds.mustHave] })}>恢复 B 端同步需求</Button> : undefined} />
         <ul className="space-y-1.5 text-sm leading-6">
           <li>品类：{needs.category || "待填写"}</li>
           <li>预算上限：{needs.budget.toLocaleString("zh-CN")} 元</li>
           <li>场景：{needs.scenario || "待填写"}</li>
-          <li>必备功能：{needs.mustHave.length ? needs.mustHave.join("、") : "未指定"}</li>
+          <li>必备功能：{needs.mustHave.length ? needs.mustHave.join("、") : "待补充"}</li>
           <li>决策优先：{needs.priority}</li>
         </ul>
       </section>

@@ -15,6 +15,9 @@ type ConsumerWorkspace = {
   setProducts: (v: ConsumerProduct[]) => void;
   reviews: ReviewSummary[];
   setReviews: (v: ReviewSummary[]) => void;
+  /** Needs exactly as received from the latest B-side sync; C can adjust needs but restore these. */
+  syncedNeeds: ConsumerNeeds | null;
+  setSyncedNeeds: (v: ConsumerNeeds | null) => void;
 };
 
 const Ctx = createContext<ConsumerWorkspace | null>(null);
@@ -24,7 +27,8 @@ export function ConsumerProvider({ children }: { children: ReactNode }) {
   const [needs, setNeeds] = useState<ConsumerNeeds>(() => ({ ...DEFAULT_NEEDS, mustHave: [...DEFAULT_NEEDS.mustHave] }));
   const [products, setProducts] = useState<ConsumerProduct[]>(() => DEFAULT_PRODUCTS.map((p) => ({ ...p, features: [...p.features] })));
   const [reviews, setReviews] = useState<ReviewSummary[]>(() => DEFAULT_REVIEWS.map((r) => ({ ...r })));
-  const value = useMemo(() => ({ needs, setNeeds, products, setProducts, reviews, setReviews }), [needs, products, reviews]);
+  const [syncedNeeds, setSyncedNeeds] = useState<ConsumerNeeds | null>(null);
+  const value = useMemo(() => ({ needs, setNeeds, products, setProducts, reviews, setReviews, syncedNeeds, setSyncedNeeds }), [needs, products, reviews, syncedNeeds]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 
