@@ -44,8 +44,8 @@ const PROBLEMS = [
 const CAPABILITIES = [
   { icon: BarChart3, to: "/diagnosis", title: "AI 搜索数据诊断", text: "提及、推荐、引用率对比，展示测试问题与原始回答，输出待核验命题。" },
   { icon: SearchCheck, to: "/research", title: "买家证据分级", text: "承接诊断命题，采集并分类证据，标注核验状态，生成核验总结。" },
-  { icon: Wallet, to: "/quotation", title: "服务报价测算", text: "服务产品库按结果推荐服务，固定价格规则自动计算报价。" },
-  { icon: FileText, to: "/proposal", title: "客户方案生成", text: "十章节执行方案：背景、诊断、目标、策略、计划、预算，可复制与导出。" },
+  { icon: Wallet, to: "/quotation", title: "服务报价测算", text: "按采购场景、语种及监测周期配置需求，自动计算报价。" },
+  { icon: FileText, to: "/proposal", title: "客户方案生成", text: "整合数据诊断、买家调研和服务报价，可复制与导出。" },
 ] as const;
 
 const STEPS = [

@@ -1,11 +1,10 @@
 // Builds the client proposal from the same shared data every module uses.
 // The proposal page, "copy" and "export" all render from this one section model.
-import { calcQuote, claimVerification, diagnose, formatRate, groupEvidence, type ResearchClaim } from "./geo-calc";
+import { calcQuote, scopeQuoteConfig, claimVerification, diagnose, formatRate, groupEvidence, type ResearchClaim } from "./geo-calc";
 import {
   EVIDENCE_STATUS_META,
   EVIDENCE_TYPE_META,
   PENDING_EVIDENCE,
-  SUGGESTED_SCENES,
   type CompanyProfile,
   type Evidence,
   type PlatformRow,
@@ -82,7 +81,7 @@ export function buildProposal(input: {
   const t = (zh: string, en: string) => locale === "en" ? en : zh;
   const value = (text: string) => displayValue(text, locale);
   const pf = input.profile;
-  const config = input.config;
+  const config = scopeQuoteConfig(input.config);
   const diag = diagnose(input.monitoring);
   const o = diag.overall;
   const quote = calcQuote(config);
@@ -97,7 +96,6 @@ export function buildProposal(input: {
   const questionTitle = (q: ResearchQuestion) => locale === "en" ? q.titleEn ?? q.title : q.title;
   const statusLabel = (status: string) => locale === "en" ? RESEARCH_STATUS_EN[status as keyof typeof RESEARCH_STATUS_EN] ?? status : EVIDENCE_STATUS_META[status as keyof typeof EVIDENCE_STATUS_META]?.label ?? status;
   const typeLabel = (e: Evidence) => locale === "en" ? RESEARCH_TYPE_EN[e.type].label : EVIDENCE_TYPE_META[e.type].label;
-  const has = (key: string) => quote.lines.some((l) => l.key === key);
   const research = {
     items: linked.filter((e) => e.type !== "gap"), gaps,
     limitations: uniq(linked.map((e) => value(e.limitation))),
@@ -107,20 +105,19 @@ export function buildProposal(input: {
       : t("尚无充分证据支持，待补充证据。", "Insufficient supporting evidence; evidence needed."),
   };
   const sections: ProposalSection[] = [
-    { id: "background", title: t("客户品牌现状与核心问题", "Brand Context & Core Challenges"), blocks: [
+    { id: "background", title: t("数据诊断", "Data Diagnosis"), blocks: [
       { kind: "p", text: t(`${pf.company}属于${pf.industry}行业，面向${pf.market}市场提供${pf.product}；目标买家为${pf.audience}。`, `${value(pf.company)} operates in ${value(pf.industry)}, offering ${value(pf.product)} in ${value(pf.market)} to ${value(pf.audience)}.`) },
       { kind: "table", head: [t("平台", "Platform"), t("有效回答", "Valid answers"), t(`${brand} 提及/推荐/引用`, `${brand} mentions / recommendations / citations`), t(`${comp} 提及/推荐/引用`, `${comp} mentions / recommendations / citations`)], rows: [...diag.platforms, o].map((r) => [value(r.platform), String(r.answers), `${rate(r.brandRate)} / ${rate(r.brandRecommendRate)} / ${rate(r.brandCitationRate)}`, `${rate(r.competitorRate)} / ${rate(r.competitorRecommendRate)} / ${rate(r.competitorCitationRate)}`]) },
       { kind: "p", text: t(`整体品牌提及率 ${rate(o.brandRate)}，竞品 ${rate(o.competitorRate)}；品牌推荐率 ${rate(o.brandRecommendRate)}，引用率 ${rate(o.brandCitationRate)}。`, `Overall brand mention rate: ${rate(o.brandRate)}; competitor: ${rate(o.competitorRate)}. Brand recommendation rate: ${rate(o.brandRecommendRate)}; citation rate: ${rate(o.brandCitationRate)}.`) },
       { kind: "list", items: questions.length ? questions.map(questionTitle) : [t("尚未登记品牌研究问题。", "No brand research questions recorded.")] },
       { kind: "p", note: true, text: t("诊断指标为当前演示样本的计算结果，不代表市场份额、真实采购行为或服务因果效果。", "Diagnosis metrics are calculated from current demo samples, not market share, actual purchasing behavior or causal service impact.") },
     ] },
-    { id: "research", title: t("目标买家需求与研究发现", "Buyer Needs & Research Findings"), blocks: [
+    { id: "research", title: t("买家调研", "Buyer Research"), blocks: [
       { kind: "p", text: research.verdict },
       { kind: "table", head: [t("研究问题", "Research question"), t("研究目标", "Objective"), t("证据结论状态", "Evidence conclusion status")], rows: summaries.map(({ question, result }) => [questionTitle(question), locale === "en" ? question.objectiveEn ?? question.objective : question.objective, statusLabel(result.status)]) },
       { kind: "list", items: findings.length ? findings.map((e) => `[${e.id}] ${value(e.supports || e.conclusion)}【${typeLabel(e)}】`) : [t("待补充证据", "Evidence needed")] },
       { kind: "p", note: true, text: t("未验证和矛盾资料不作为已支持发现；公开行业趋势不能直接外推目标年龄、行业或实际采购行为。", "Unverified and conflicting material is not a supported finding; general trends cannot be extrapolated to target age, industry or actual purchasing behavior.") },
-    ] },
-    { id: "evidence", title: t("关键证据及证据缺口", "Key Evidence & Gaps"), blocks: [
+
       ...(["direct", "indirect", "gap"] as const).flatMap((type): Block[] => {
         const rows = linked.filter((e) => e.type === type);
         return [{ kind: "p", text: locale === "en" ? RESEARCH_TYPE_EN[type].label : EVIDENCE_TYPE_META[type].label }, { kind: "list", items: rows.length ? rows.map((e) => t(
@@ -129,40 +126,15 @@ export function buildProposal(input: {
         )) : [t(type === "gap" ? "暂无已登记缺口；不代表所有问题已验证。" : "待补充证据", type === "gap" ? "No gaps recorded; this does not mean all questions are verified." : "Evidence needed")] }];
       }),
     ] },
-    { id: "strategy", title: t("GEO 优化目标与策略", "GEO Objectives & Strategy"), blocks: [
-      { kind: "list", items: [
-        t(`围绕${value(pf.product)}在${value(pf.market)}的采购问题完善品牌信息，复核提及、推荐与引用表现。`, `Improve brand information around purchasing questions for ${value(pf.product)} in ${value(pf.market)} and remeasure mentions, recommendations and citations.`),
-        t(`补充已登记的 ${gaps.length} 个证据缺口；未经验证的买家需求保留为假设。`, `Address ${gaps.length} recorded evidence gaps; unverified buyer needs remain hypotheses.`),
-        ...quote.lines.map((l) => { const s = servicePresentation(l.key, locale); return `${s.name}: ${s.description}`; }),
-      ] },
-      ...(has("content") ? [{ kind: "p" as const, text: t(`以下为 ${quote.scenes} 个采购场景的建议方向，尚未经客户调研验证；具体题目需与客户确认。`, `Suggested directions for ${quote.scenes} purchasing scenarios; these are not validated buyer findings and require client confirmation.`) }, { kind: "list" as const, items: SUGGESTED_SCENES.slice(0, Math.min(quote.scenes, SUGGESTED_SCENES.length)).map((s) => locale === "en" ? s.en : `${s.zh}（${s.en}）`) }] : []),
-      { kind: "p", note: true, text: t("目标为方向性目标，不承诺具体排名、流量、销售或提升幅度。", "Objectives are directional, with no guarantee of rankings, traffic, sales or a specific uplift.") },
-    ] },
-    { id: "deliverables", title: t("服务内容与交付成果", "Service Scope & Deliverables"), blocks: [
-      { kind: "p", text: t(`目标市场：${pf.market}；内容覆盖 ${quote.scenes} 个核心场景，服务语言为${serviceLanguages(config, locale)}，对应 ${quote.pages} 页场景内容。`, `Target market: ${value(pf.market)}. Content scope: ${quote.scenes} core scenarios in ${serviceLanguages(config, locale)}, corresponding to ${quote.pages} content pages.`) },
-      { kind: "table", head: [t("服务", "Service"), t("数量", "Quantity"), t("交付成果", "Deliverables"), t("验收标准", "Acceptance")], rows: quote.lines.map((l) => { const s = servicePresentation(l.key, locale); return [s.name, `${l.quantity} ${s.unit}`, s.delivery, s.acceptance]; }) },
-      ...(!quote.lines.length ? [{ kind: "p" as const, text: t("尚未选择服务项目，请先确认服务范围。", "No services selected; confirm the scope of work first.") }] : []),
-    ] },
-    { id: "plan", title: t("项目执行周期与阶段安排", "Timeline & Delivery Plan"), blocks: [
-      { kind: "table", head: [t("阶段", "Stage"), t("工作内容", "Work"), t("周期", "Period")], rows: quote.lines.map((l, i) => { const s = servicePresentation(l.key, locale); return [t(`阶段 ${i + 1}`, `Stage ${i + 1}`), `${s.name} · ${l.quantity} ${s.unit}`, l.key === "content" ? t(`${config.contentMonths} 个月`, `${config.contentMonths} months`) : l.key === "monitoring" ? t(`${quote.weeks} 周`, `${quote.weeks} weeks`) : s.duration]; }) },
-      { kind: "list", items: [t(`内容覆盖周期：${config.contentMonths} 个月（不参与计费）`, `Content period: ${config.contentMonths} months (not a billing multiplier)`), t(`效果监测周期：${quote.weeks} 周`, `Monitoring period: ${quote.weeks} weeks`), t("阶段可并行执行，最终排期及职责以双方确认的计划为准。", "Stages may run in parallel; final timing and responsibilities require agreement.")] },
-    ] },
-    { id: "budget", title: t("服务报价与费用明细", "Service Pricing & Budget"), blocks: [
+    { id: "budget", title: t("服务报价", "Service Pricing"), blocks: [
+      { kind: "p", text: t(`需求配置：${quote.scenes} 个核心采购场景；${serviceLanguages(config, locale)}；共 ${quote.pages} 页内容；内容覆盖 ${config.contentMonths} 个月；专项监测 ${quote.weeks} 周。`, `Scope: ${quote.scenes} core purchasing scenarios; ${serviceLanguages(config, locale)}; ${quote.pages} content pages; content period ${config.contentMonths} months; monitoring ${quote.weeks} weeks.`) },
       { kind: "table", head: [t("服务项目", "Service"), t("数量", "Quantity"), t("单价", "Unit price"), t("金额", "Amount")], rows: [
         ...quote.lines.map((l) => { const s = servicePresentation(l.key, locale); return [s.name, `${l.quantity} ${s.unit}（${quoteLineDetail(l, config, locale)}）`, `${money(l.unitPrice, locale)} / ${s.unit}`, money(l.amount, locale)]; }),
         [t("PR 服务", "PR service"), value(config.pr), t("待确认", "To be confirmed"), config.pr === "不包含" ? "—" : t("待确认", "To be confirmed")],
       ], foot: [t("已确认小计", "Confirmed subtotal"), "", "", money(quote.subtotal, locale)] },
       { kind: "p", note: true, text: t("演示价格，人民币不含税。PR 待确认金额不计入已确认小计，内容覆盖周期不参与计费；费用与交付内容须经双方确认。", "Demo prices in CNY, excluding tax. Unconfirmed PR costs are excluded; the content period is not a billing multiplier. Fees and deliverables require agreement.") },
     ] },
-    { id: "metrics", title: t("预期成果及效果评估方式", "Expected Outcomes & Evaluation"), blocks: [
-      { kind: "list", items: [
-        t("预期交付可审核的品牌信息、场景内容和监测记录，以已选服务范围为准。", "Expected deliverables are reviewable brand information, scenario content and monitoring records, subject to selected scope."),
-        t(`AI 品牌提及率、推荐率、引用率（演示基线 ${rate(o.brandRate)} / ${rate(o.brandRecommendRate)} / ${rate(o.brandCitationRate)}）`, `AI brand mention, recommendation and citation rates (demo baseline ${rate(o.brandRate)} / ${rate(o.brandRecommendRate)} / ${rate(o.brandCitationRate)})`),
-        t(`与${comp}的提及、推荐、引用差距；品牌信息准确度与问题覆盖情况。`, `Mention, recommendation and citation gaps against ${comp}; brand information accuracy and question coverage.`),
-        t("证据缺口补充情况与研究问题核验状态变化。", "Evidence gap coverage and changes in research question verification status."),
-      ] },
-      { kind: "p", note: true, text: t("评估使用同一问题集、同一平台与统一统计口径；指标变化不直接等同于服务因果效果，未执行真实市场验证。", "Evaluate with the same question set, platforms and counting rules. Metric changes do not establish causal service impact; no real market validation has been performed.") },
-    ] },
+
   ];
   for (const section of sections) {
     const note = input.proposalNotes?.[locale]?.[section.id]?.trim();

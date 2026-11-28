@@ -282,6 +282,11 @@ export type QuoteLine = {
   duration: string;
 };
 
+/** Scope-only presentation excludes legacy catalogue selections, including archived ones. */
+export function scopeQuoteConfig(config: QuoteConfig): QuoteConfig {
+  return { ...config, selectedServices: ["content", "monitoring"] };
+}
+
 export function calcQuote(config: QuoteConfig) {
   const scenes = toCount(config.scenes);
   const weeks = toCount(config.weeks);

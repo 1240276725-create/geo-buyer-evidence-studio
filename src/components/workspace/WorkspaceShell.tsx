@@ -14,7 +14,6 @@ import {
   FileText,
   History,
   LayoutDashboard,
-  Settings,
   Layers,
   PanelLeft,
   Users,
@@ -37,7 +36,6 @@ const NAV = [
   { path: "/quotation", label: "服务报价", icon: Wallet, step: "03" },
   { path: "/proposal", label: "客户方案", icon: FileText, step: "04" },
   { path: "/history", label: "历史研究项目", icon: History, step: "" },
-  { path: "/settings", label: "企业资料与设置", icon: Settings, step: "" },
 ];
 
 const CONSUMER_NAV = [
@@ -60,7 +58,6 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
             服务报价: "Service Pricing",
             客户方案: "Client Proposal",
             历史研究项目: "Project History",
-            企业资料与设置: "Company Profile & Settings",
             需求分析: "Needs Analysis",
             产品研究: "Product Research",
             品牌与口碑分析: "Brand & Reviews",

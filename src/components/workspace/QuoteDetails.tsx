@@ -1,11 +1,11 @@
-import { calcQuote } from "@/lib/geo-calc";
+import { calcQuote, scopeQuoteConfig } from "@/lib/geo-calc";
 import type { QuoteConfig } from "@/lib/geo-data";
 import { displayValue, useLanguage } from "@/lib/i18n";
 import { money, quoteLineDetail, servicePresentation } from "@/lib/service-labels";
 
 /** One price table for the quotation page, so amounts never diverge from the proposal budget. */
 export function QuoteDetails({ config }: { config: QuoteConfig }) {
-  const q = calcQuote(config);
+  const q = calcQuote(scopeQuoteConfig(config));
   const { locale, t } = useLanguage();
   return (
     <>

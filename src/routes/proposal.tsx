@@ -17,7 +17,7 @@ export const Route = createFileRoute("/proposal")({
       { title: "客户方案 · AI Brand Intelligence Studio" },
       { name: "description", content: "读取诊断、调研与报价结果，生成结构化 GEO 客户执行方案，支持复制、导出与 PDF。" },
       { property: "og:title", content: "客户方案 · AI Brand Intelligence Studio" },
-      { property: "og:description", content: "为什么做、怎么做、交付什么、如何评估效果。" },
+      { property: "og:description", content: "数据诊断、买家调研与联动服务报价，三部分汇总客户方案。" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -116,7 +116,7 @@ function ProposalPage() {
       <PageHeading
         label="04 · CLIENT PROPOSAL"
         title={t("客户方案生成", "Client Proposal")}
-        description={t("整合品牌诊断、买家研究与服务报价，形成包含目标、策略、交付、排期和费用的 GEO 客户方案。", "Combine brand diagnosis, buyer research and service pricing into a GEO client proposal covering objectives, strategy, deliverables, timeline and budget.")}
+        description={t("整合数据诊断、买家调研与服务报价，生成三部分客户方案。", "Combine data diagnosis, buyer research and service pricing into a three-part client proposal.")}
         action={
           <div className="page-actions">
             <Button variant="outline" onClick={() => editSection(p.sections[0]?.id ?? "background")}>

@@ -5,11 +5,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NextStep, PageHeading, SectionHeading } from "@/components/workspace/headings";
 import { QuoteDetails } from "@/components/workspace/QuoteDetails";
-import { calcQuote, diagnose, formatRate, recommendServices, toCount } from "@/lib/geo-calc";
-import { CONTENT_MONTH_OPTIONS, LANGUAGE_OPTIONS, PR_OPTIONS, SERVICE_CATALOG, type PrStatus, type QuoteServiceKey } from "@/lib/geo-data";
+import { calcQuote, diagnose, formatRate, scopeQuoteConfig, toCount } from "@/lib/geo-calc";
+import { CONTENT_MONTH_OPTIONS, LANGUAGE_OPTIONS, PR_OPTIONS, type PrStatus } from "@/lib/geo-data";
 import { cloneDefaultQuote, useWorkspace } from "@/lib/workspace-store";
 import { displayValue, useLanguage } from "@/lib/i18n";
-import { money, servicePresentation, serviceLanguages } from "@/lib/service-labels";
+import { money, serviceLanguages } from "@/lib/service-labels";
 import { questionSynthesis } from "@/lib/buyer-research";
 
 export const Route = createFileRoute("/quotation")({
@@ -55,19 +55,12 @@ function Stepper({
 }
 
 function QuotationPage() {
-  const { config, setConfig, monitoring, evidence, profile, researchQuestions } = useWorkspace();
+  const { config: storedConfig, setConfig, monitoring, evidence, profile, researchQuestions } = useWorkspace();
+  const config = scopeQuoteConfig(storedConfig);
   const { locale, t } = useLanguage();
   const diag = diagnose(monitoring).overall;
   const rate = (value: number | null) => value === null ? t("暂无有效数据", "No valid data") : formatRate(value);
   const q = calcQuote(config);
-  const recs = recommendServices(monitoring, evidence, config);
-  const toggle = (key: QuoteServiceKey, on: boolean) =>
-    setConfig({
-      ...config,
-      selectedServices: on
-        ? SERVICE_CATALOG.map((s) => s.key).filter((k) => k === key || config.selectedServices.includes(k))
-        : config.selectedServices.filter((k) => k !== key),
-    });
 
   return (
     <>
@@ -195,52 +188,6 @@ function QuotationPage() {
             <strong>{displayValue(config.pr, locale)}</strong>
           </div>
         </aside>
-      </div>
-
-      <SectionHeading title={t("服务产品库", "Service catalogue")} subtitle={t("勾选服务项目；推荐理由来自前两个模块的结果", "Select services; recommendations reflect diagnosis and research")} extra={<span className="pending-tag">{t("演示价格", "Demo prices")}</span>} />
-      <div className="service-grid">
-        {SERVICE_CATALOG.map((item) => {
-          const s = servicePresentation(item.key, locale);
-          const on = config.selectedServices.includes(s.key);
-          const rec = recs.find((r) => r.key === s.key);
-          const line = q.lines.find((l) => l.key === s.key);
-          const qtyKey: keyof typeof config.serviceQuantities | null =
-            s.key === "diagnosis" || s.key === "knowledge" || s.key === "thirdParty" ? s.key : null;
-          return (
-            <article className={`service-card ${on ? "is-selected" : ""}`} key={s.key} data-testid={`service-${s.key}`}>
-              <label className="service-head">
-                <input type="checkbox" checked={on} onChange={(e) => toggle(s.key, e.target.checked)} aria-label={t(`选择${s.name}`, `Select ${s.name}`)} />
-                <strong>{s.name}</strong>
-                {rec && <span className="status-badge supported">{t("推荐", "Recommended")}</span>}
-              </label>
-              <p>{s.description}</p>
-              {rec && <p className="service-reason">{locale === "zh" ? rec.reason : ({ diagnosis: "Brand performance gaps or data issues call for a consistent diagnosis baseline.", knowledge: "Citation gaps suggest missing verified brand facts and information sources.", content: `${q.scenes} purchasing scenarios can inform scenario content planning.`, thirdParty: "Research has evidence gaps; third-party material is auxiliary and does not resolve them by itself.", monitoring: `${q.weeks} monitoring weeks enable repeat measurement using consistent rules.` }[s.key])}</p>}
-              <dl className="service-kv">
-                <dt>{t("交付", "Deliverables")}</dt><dd>{s.delivery}</dd>
-                <dt>{t("验收", "Acceptance")}</dt><dd>{s.acceptance}</dd>
-                <dt>{t("周期", "Timeline")}</dt><dd>{s.duration}</dd>
-                <dt>{t("单价", "Unit price")}</dt><dd>{money(s.unitPrice, locale)} / {s.unit}</dd>
-              </dl>
-              {qtyKey ? (
-                <div className="service-qty">
-                  <span className="field-label">{t("数量", "Quantity")}（{s.unit}）</span>
-                  <Stepper
-                    id={`qty-${s.key}`}
-                    label={t(`${s.name}数量`, `${s.name} quantity`)}
-                    value={config.serviceQuantities[qtyKey]}
-                    onChange={(v) => setConfig({ ...config, serviceQuantities: { ...config.serviceQuantities, [qtyKey]: v } })}
-                  />
-                </div>
-              ) : (
-                <p className="field-description">{t(`数量由上方${s.key === "content" ? "场景 × 语种" : "监测周期"}决定`, `Quantity follows ${s.key === "content" ? "scenarios × languages" : "monitoring weeks"} above`)}</p>
-              )}
-              <div className="service-total">
-                <span>{on ? t("小计", "Subtotal") : t("未选择", "Not selected")}</span>
-                <strong>{line ? money(line.amount, locale) : "—"}</strong>
-              </div>
-            </article>
-          );
-        })}
       </div>
 
       <section className="quotation-details">

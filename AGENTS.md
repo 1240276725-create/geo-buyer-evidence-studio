@@ -46,3 +46,6 @@ use the editor.
 - Platform logo assets originate from the MIT-licensed LobeHub icons catalogue and use asset pointers; why: previews and deployments share stable local asset references.
 - Buyer research questions and sources are shared workspace records; explicit diagnosis sync stores immutable answer/metric snapshots and a report signature; why: research edits survive navigation and repeated sync cannot duplicate the same report.
 - Buyer research synthesis and report export use `src/lib/buyer-research.ts` and only linked evidence; why: unknown, indirect and conflicting evidence cannot become unsupported facts, and no retrieval or model call is implied.
+
+- Quotation and proposal apply scopeQuoteConfig before calculating displayed fees; why: legacy catalogue selections in snapshots must not produce hidden charges after the catalogue UI is removed.
+- Client proposal sections are diagnosis, buyer research (including evidence), and pricing only; why: page, copy and exports must share the same three-part structure.

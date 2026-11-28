@@ -15,10 +15,15 @@ describe("App routing", () => {
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
 
+  it("removes the company settings route", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    expect(router.matchRoutes("/settings").at(-1)?.routeId).not.toBe("/settings");
+  });
+
   it("keeps the workspace pages at their own addresses", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     expect(router.matchRoutes("/").at(-1)?.routeId).toBe("/");
-    for (const path of ["/dashboard", "/diagnosis", "/research", "/quotation", "/proposal", "/history", "/settings"]) {
+    for (const path of ["/dashboard", "/diagnosis", "/research", "/quotation", "/proposal", "/history"]) {
       expect(router.matchRoutes(path).at(-1)?.routeId).toBe(path);
     }
   });

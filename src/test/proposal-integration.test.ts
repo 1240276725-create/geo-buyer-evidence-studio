@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_EVIDENCE, DEFAULT_MONITORING, DEFAULT_PROFILE, DEFAULT_QUOTE } from "@/lib/geo-data";
 import { defaultResearchQuestions } from "@/lib/buyer-research";
-import { buildProposal } from "@/lib/proposal";
+import { buildProposal, proposalToHtml, proposalToText } from "@/lib/proposal";
+import { calcQuote, scopeQuoteConfig } from "@/lib/geo-calc";
 
 const input = {
   project: "Client project", profile: DEFAULT_PROFILE,
@@ -10,6 +11,19 @@ const input = {
 };
 
 describe("shared client proposal data", () => {
+  it("has exactly diagnosis, buyer research and pricing in the shared output model", () => {
+    const p = buildProposal(input);
+    expect(p.sections.map((s) => s.id)).toEqual(["background", "research", "budget"]);
+    expect(proposalToText(p)).toContain(p.research.items[0]?.url ?? "Missing evidence");
+    expect((proposalToHtml(p).match(/<section>/g) ?? []).length).toBe(3);
+  });
+  it("ignores legacy catalogue selections so no hidden fees appear", () => {
+    const config = { ...DEFAULT_QUOTE, selectedServices: ["diagnosis" as const] };
+    const q = calcQuote(scopeQuoteConfig(config));
+    expect(q.lines.map((l) => l.key)).toEqual(["content", "monitoring"]);
+    expect(q.subtotal).toBe(56400);
+    expect(buildProposal({ ...input, config }).quote).toEqual(q);
+  });
   it("reads changed diagnosis numerators, not fixed rates", () => {
     const proposal = buildProposal({ ...input, monitoring: DEFAULT_MONITORING.map((m) => ({ ...m, brand: 30 })) });
     expect(proposal.diag.overall.brandRate).toBe(10);

@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, BarChart3, FileText, Settings, Users, Wallet } from "lucide-react";
+import { ArrowRight, BarChart3, FileText, Users, Wallet } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { PageHeading, SectionHeading } from "@/components/workspace/headings";
@@ -72,13 +72,7 @@ function DashboardPage() {
           "通过数据诊断、买家调研、服务报价和方案生成，帮助 GEO 服务团队完成从客户研究到商业提案的完整流程。",
           "Help GEO service teams complete the journey from client research to a commercial proposal through data diagnosis, buyer research, service pricing and proposal generation.",
         )}
-        action={
-          <Button variant="outline" asChild>
-            <Link to="/settings">
-              <Settings /> {t("企业资料与设置", "Company Profile & Settings")}
-            </Link>
-          </Button>
-        }
+
       />
       <div className="mb-8 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
         <span className="text-muted-foreground">{t("当前项目", "Current project")}</span>

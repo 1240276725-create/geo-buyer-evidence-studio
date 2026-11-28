@@ -16,7 +16,6 @@ import { Route as HistoryRouteImport } from './routes/history'
 import { Route as ProposalRouteImport } from './routes/proposal'
 import { Route as QuotationRouteImport } from './routes/quotation'
 import { Route as ResearchRouteImport } from './routes/research'
-import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as ConsumerIndexRouteImport } from './routes/consumer.index'
 import { Route as ConsumerDecisionRouteImport } from './routes/consumer.decision'
 import { Route as ConsumerProductsRouteImport } from './routes/consumer.products'
@@ -57,11 +56,6 @@ const ResearchRoute = ResearchRouteImport.update({
   path: '/research',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SettingsRoute = SettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ConsumerIndexRoute = ConsumerIndexRouteImport.update({
   id: '/consumer/',
   path: '/consumer/',
@@ -91,7 +85,6 @@ export interface FileRoutesByFullPath {
   '/proposal': typeof ProposalRoute
   '/quotation': typeof QuotationRoute
   '/research': typeof ResearchRoute
-  '/settings': typeof SettingsRoute
   '/consumer/decision': typeof ConsumerDecisionRoute
   '/consumer/products': typeof ConsumerProductsRoute
   '/consumer/reviews': typeof ConsumerReviewsRoute
@@ -105,7 +98,6 @@ export interface FileRoutesByTo {
   '/proposal': typeof ProposalRoute
   '/quotation': typeof QuotationRoute
   '/research': typeof ResearchRoute
-  '/settings': typeof SettingsRoute
   '/consumer/decision': typeof ConsumerDecisionRoute
   '/consumer/products': typeof ConsumerProductsRoute
   '/consumer/reviews': typeof ConsumerReviewsRoute
@@ -120,7 +112,6 @@ export interface FileRoutesById {
   '/proposal': typeof ProposalRoute
   '/quotation': typeof QuotationRoute
   '/research': typeof ResearchRoute
-  '/settings': typeof SettingsRoute
   '/consumer/decision': typeof ConsumerDecisionRoute
   '/consumer/products': typeof ConsumerProductsRoute
   '/consumer/reviews': typeof ConsumerReviewsRoute
@@ -136,7 +127,6 @@ export interface FileRouteTypes {
     | '/proposal'
     | '/quotation'
     | '/research'
-    | '/settings'
     | '/consumer/decision'
     | '/consumer/products'
     | '/consumer/reviews'
@@ -150,7 +140,6 @@ export interface FileRouteTypes {
     | '/proposal'
     | '/quotation'
     | '/research'
-    | '/settings'
     | '/consumer/decision'
     | '/consumer/products'
     | '/consumer/reviews'
@@ -164,7 +153,6 @@ export interface FileRouteTypes {
     | '/proposal'
     | '/quotation'
     | '/research'
-    | '/settings'
     | '/consumer/decision'
     | '/consumer/products'
     | '/consumer/reviews'
@@ -179,7 +167,6 @@ export interface RootRouteChildren {
   ProposalRoute: typeof ProposalRoute
   QuotationRoute: typeof QuotationRoute
   ResearchRoute: typeof ResearchRoute
-  SettingsRoute: typeof SettingsRoute
   ConsumerDecisionRoute: typeof ConsumerDecisionRoute
   ConsumerProductsRoute: typeof ConsumerProductsRoute
   ConsumerReviewsRoute: typeof ConsumerReviewsRoute
@@ -237,13 +224,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResearchRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/settings': {
-      id: '/settings'
-      path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof SettingsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/consumer/': {
       id: '/consumer/'
       path: '/consumer'
@@ -283,7 +263,6 @@ const rootRouteChildren: RootRouteChildren = {
   ProposalRoute: ProposalRoute,
   QuotationRoute: QuotationRoute,
   ResearchRoute: ResearchRoute,
-  SettingsRoute: SettingsRoute,
   ConsumerDecisionRoute: ConsumerDecisionRoute,
   ConsumerProductsRoute: ConsumerProductsRoute,
   ConsumerReviewsRoute: ConsumerReviewsRoute,
