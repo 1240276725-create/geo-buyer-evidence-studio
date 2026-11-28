@@ -3,6 +3,7 @@ import { ChevronRight, Sparkles } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
+import { useLanguage } from "@/lib/i18n";
 
 export function PageHeading({
   label,
@@ -56,6 +57,7 @@ export function NextStep({
   title: string;
   subtitle: string;
 }) {
+  const { t } = useLanguage();
   return (
     <div className="next-step no-print">
       <div className="next-icon">
@@ -67,7 +69,7 @@ export function NextStep({
       </div>
       <Button variant="outline" asChild>
         <Link to={to}>
-          继续 <ChevronRight size={16} />
+          {t("继续", "Continue")} <ChevronRight size={16} />
         </Link>
       </Button>
     </div>

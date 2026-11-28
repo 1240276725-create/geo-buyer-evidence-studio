@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Bot, ExternalLink, Pencil, Plus, Save, Trash2 } from "lucide-react";
+import { ExternalLink, Pencil, Plus, Save, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -20,7 +20,7 @@ import {
 } from "@/lib/geo-data";
 import { evidenceRuleError } from "@/lib/proposal";
 import { useWorkspace } from "@/lib/workspace-store";
-import { useLanguage } from "@/lib/i18n";
+import { displayValue, useLanguage } from "@/lib/i18n";
 import { RESEARCH_SOURCE_EN, RESEARCH_TYPE_EN, RESEARCH_STATUS_EN } from "@/lib/research-labels";
 import { safeSourceUrl, type ResearchSource } from "@/lib/buyer-research";
 
@@ -125,7 +125,7 @@ function ResearchPage() {
     setEvidence(evidence.filter((x) => x.id !== e.id));
     if (editingId === e.id) reset();
     setResearchCompleted([]);
-    toast("证据已删除", { description: e.title });
+    toast(t("证据已删除", "Evidence deleted"), { description: e.title });
   };
   const isGap = draft.type === "gap";
   const extractSource = (source: ResearchSource) => {
@@ -138,19 +138,14 @@ function ResearchPage() {
       <PageHeading
         label="02 · BUYER RESEARCH"
         title={t("买家调研", "Buyer Research")}
-        description="Evidence-based Buyer Research Agent"
-        action={
-          <Button variant="outline" onClick={() => { setResearchCompleted([...selected]); setStage(4); }} disabled={!selected.length}>
-            <Bot /> {t("本地证据分析", "Local evidence analysis")}
-          </Button>
-        }
+        description={t("围绕品牌业务问题，研究目标买家的需求、关注重点与决策行为，通过公开资料的证据搜索、提取、匹配与分析，为 GEO 策略及客户方案提供依据。", "Research target buyers’ needs, priorities and decision behavior around brand questions, using public-source evidence search, extraction, matching and analysis to inform GEO strategy and client proposals.")}
       />
 
       <BuyerResearchWorkflow stage={stage} setStage={setStage} selected={selected} setSelected={setSelected} onExtract={extractSource} />
 
       {stage === 2 && <>
       <SectionHeading
-        title={editingId ? t("编辑证据", "Edit evidence") : t("证据采集", "03 Evidence Extraction")}
+        title={editingId ? t("编辑证据", "Edit evidence") : t("证据提取与录入", "Evidence extraction and entry")}
         subtitle={t("每条证据需关联一个诊断命题，并说明匹配理由", "Link each evidence record to a research question with a match rationale")}
         extra={editingId ? <span className="pending-tag">{t("正在编辑", "Editing")}</span> : undefined}
       />
@@ -252,7 +247,7 @@ function ResearchPage() {
       </>}
 
       {stage === 3 && <>
-      <SectionHeading title={t("证据匹配", "04 Evidence Matching")} subtitle={`${t("显示", "Showing")} ${shown.length} / ${evidence.length}`} />
+      <SectionHeading title={t("03 证据匹配与分类", "03 Evidence Matching & Classification")} subtitle={`${t("显示", "Showing")} ${shown.length} / ${evidence.length}`} />
       <div className="filter-bar" role="group" aria-label={t("证据筛选", "Evidence filters")}>
         <label>
           {t("证据类型", "Evidence type")}
@@ -277,19 +272,19 @@ function ResearchPage() {
       </div>
       </>}
 
-      <NextStep to="/quotation" title={t("下一步：服务报价", "Next: Service quotation")} subtitle={t("根据诊断差距与证据缺口推荐服务组合", "Service recommendations based on diagnosis and evidence gaps")} />
+      <NextStep to="/quotation" title={t("下一步：服务报价", "Next: Service Pricing")} subtitle={t("根据品牌问题、买家需求与证据缺口确定服务范围", "Define service scope from brand challenges, buyer needs and evidence gaps")} />
     </>
   );
 }
 
 function EvidenceCard({ e, claim, onEdit, onDelete }: { e: Evidence; claim: string; onEdit: () => void; onDelete: () => void }) {
   const { t, locale } = useLanguage();
-  const or = (v: string) => v.trim() || t("待核实", "Unverified");
+  const or = (v: string) => displayValue(v, locale).trim() || t("待核实", "Unverified");
   const isGap = e.type === "gap";
   return (
     <article className={`evidence-card ${e.type}`} data-testid={`evidence-${e.id}`}>
       <div className="evidence-card-head">
-        <h3>{e.title}</h3>
+        <h3>{displayValue(e.title, locale)}</h3>
         <div className="evidence-actions">
           <Button variant="ghost" size="icon" aria-label={`${t("编辑证据", "Edit evidence")}: ${e.title}`} onClick={onEdit}><Pencil size={15} /></Button>
           <Button variant="ghost" size="icon" aria-label={`${t("删除证据", "Delete evidence")}: ${e.title}`} onClick={onDelete}><Trash2 size={15} /></Button>
@@ -303,8 +298,8 @@ function EvidenceCard({ e, claim, onEdit, onDelete }: { e: Evidence; claim: stri
         {!isGap && <span>{t("发布", "Published")} {or(e.date)}</span>}
         {!isGap && <span>{t("采集", "Collected")} {or(e.collectedAt)}</span>}
       </div>
-      {!isGap && e.excerpt && <blockquote className="evidence-excerpt">{e.excerpt}</blockquote>}
-      <p className={e.conclusion === PENDING_EVIDENCE ? "pending-evidence" : undefined}>{e.conclusion}</p>
+      {!isGap && e.excerpt && <blockquote className="evidence-excerpt">{displayValue(e.excerpt, locale)}</blockquote>}
+      <p className={e.conclusion === PENDING_EVIDENCE ? "pending-evidence" : undefined}>{displayValue(e.conclusion, locale)}</p>
       <dl className="evidence-fields">
         <div><dt>{t("关联命题", "Linked research question")}</dt><dd>{claim}</dd></div>
         <div><dt>{t("调查对象", "Audience")}</dt><dd>{or(e.audience)}</dd></div>

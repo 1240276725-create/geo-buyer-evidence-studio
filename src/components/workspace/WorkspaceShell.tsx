@@ -57,10 +57,10 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
             项目总览: "Overview",
             数据诊断: "Data Diagnosis",
             买家调研: "Buyer Research",
-            服务报价: "Quotation",
-            客户方案: "Proposal",
+            服务报价: "Service Pricing",
+            客户方案: "Client Proposal",
             历史研究项目: "Project History",
-            企业资料与设置: "Company Settings",
+            企业资料与设置: "Company Profile & Settings",
             需求分析: "Needs Analysis",
             产品研究: "Product Research",
             品牌与口碑分析: "Brand & Reviews",
@@ -107,7 +107,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
               key={item.path}
               variant="ghost"
               asChild
-              className={`nav-item ${current?.path === item.path ? "active" : ""}`}
+              className={`nav-item h-auto! min-h-10 whitespace-normal! ${current?.path === item.path ? "active" : ""}`}
             >
               <Link to={item.path} activeOptions={{ exact: true }}>
                 <item.icon size={19} />

@@ -46,6 +46,7 @@ export function cloneDefaultQuote(): QuoteConfig {
 function cloneSnapshot(snapshot: HistorySnapshot): HistorySnapshot {
   return {
     ...snapshot,
+    ...(snapshot.proposalNotes ? { proposalNotes: structuredClone(snapshot.proposalNotes) } : {}),
     ...(snapshot.researchQuestions
       ? { researchQuestions: structuredClone(snapshot.researchQuestions) }
       : {}),
@@ -89,6 +90,8 @@ function demoArchive(): HistorySnapshot {
 }
 
 type Workspace = {
+  proposalNotes: Partial<Record<"zh" | "en", Record<string, string>>>;
+  setProposalNotes: (value: Partial<Record<"zh" | "en", Record<string, string>>>) => void;
   researchQuestions: ResearchQuestion[];
   setResearchQuestions: (value: ResearchQuestion[]) => void;
   researchSources: ResearchSource[];
@@ -123,6 +126,7 @@ const WorkspaceContext = createContext<Workspace | null>(null);
 
 /** One in-memory source for every module; refresh restores the labelled demo defaults. */
 export function WorkspaceProvider({ children }: { children: ReactNode }) {
+  const [proposalNotes, setProposalNotes] = useState<Partial<Record<"zh" | "en", Record<string, string>>>>({});
   const [researchQuestions, setResearchQuestions] = useState<ResearchQuestion[]>(() =>
     defaultResearchQuestions(DEFAULT_MONITORING),
   );
@@ -155,6 +159,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
   const saveSnapshot = () => {
     const snapshot: HistorySnapshot = {
+      proposalNotes: structuredClone(proposalNotes),
       researchQuestions: structuredClone(researchQuestions),
       researchSources: structuredClone(researchSources),
       researchCompleted: [...researchCompleted],
@@ -184,6 +189,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     if (!found) return;
     const snapshot = cloneSnapshot(found);
     setProject(snapshot.project);
+    setProposalNotes(snapshot.proposalNotes ?? {});
     setProfile(snapshot.profile);
     setMonitoring(snapshot.monitoring);
     setAnswerSamples(snapshot.answerSamples);
@@ -211,6 +217,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo(
     () => ({
+      proposalNotes,
+      setProposalNotes,
       researchQuestions,
       setResearchQuestions,
       researchSources,
@@ -241,6 +249,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       deleteSnapshot,
     }),
     [
+      proposalNotes,
       researchQuestions,
       researchSources,
       researchCompleted,

@@ -1,4 +1,5 @@
-import { Download, ExternalLink, Pencil, Play, Plus, Save, Trash2 } from "lucide-react";
+import { ArrowRight, Download, ExternalLink, Pencil, Play, Plus, Save, Trash2 } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -13,16 +14,15 @@ import {
   type ResearchSource,
 } from "@/lib/buyer-research";
 import { SOURCE_TYPES, type Evidence } from "@/lib/geo-data";
-import { useLanguage } from "@/lib/i18n";
+import { displayValue, useLanguage } from "@/lib/i18n";
 import { useWorkspace } from "@/lib/workspace-store";
 import { RESEARCH_SOURCE_EN } from "@/lib/research-labels";
 
 const STEPS = [
-  ["研究问题", "Research Questions"],
-  ["证据搜索", "Evidence Retrieval"],
-  ["证据提取", "Evidence Extraction"],
-  ["证据匹配", "Evidence Matching"],
-  ["研究总结", "Evidence-based Synthesis"],
+  ["研究问题识别", "Research Question Identification", 0],
+  ["证据搜索与提取", "Evidence Search & Extraction", 1],
+  ["证据匹配与分类", "Evidence Matching & Classification", 3],
+  ["研究结果总结", "Research Summary", 4],
 ] as const;
 export function BuyerResearchWorkflow({
   stage,
@@ -207,23 +207,27 @@ export function BuyerResearchWorkflow({
           "No live search or AI model is connected. Sources are entered manually; extraction and matching use recorded evidence. Demo diagnosis answers do not prove real buyer behavior. Refresh restores defaults.",
         )}
       </div>
-      <nav className="research-stage-nav" aria-label={t("调研阶段", "Research stages")}>
-        {STEPS.map(([zh, en], i) => (
+      <nav className="research-stage-nav grid-cols-4! max-[700px]:grid-cols-2! [&>button:last-child]:col-auto!" aria-label={t("调研阶段", "Research stages")}>
+        {STEPS.map(([zh, en, target], i) => (
           <Button
             key={en}
-            variant={stage === i ? "secondary" : "ghost"}
-            aria-current={stage === i ? "step" : undefined}
+            variant={stage === target || (target === 1 && stage === 2) ? "secondary" : "ghost"}
+            aria-current={stage === target || (target === 1 && stage === 2) ? "step" : undefined}
             onClick={() => {
-              setStage(i);
+              setStage(target);
               setError("");
             }}
           >
             <span className="text-xs text-muted-foreground">0{i + 1}</span>
             <strong>{t(zh, en)}</strong>
-            <small>{status(i)}</small>
+            <small>{status(target)}</small>
           </Button>
         ))}
       </nav>
+      {(stage === 1 || stage === 2) && <div className="mb-5 flex flex-wrap gap-2" role="group" aria-label={t("证据搜索与提取", "Evidence Search & Extraction")}>
+        <Button variant={stage === 1 ? "secondary" : "outline"} onClick={() => setStage(1)}>{t("搜索与登记来源", "Search and record sources")}</Button>
+        <Button variant={stage === 2 ? "secondary" : "outline"} onClick={() => setStage(2)}>{t("提取与录入证据", "Extract and record evidence")}</Button>
+      </div>}
       <div className="research-toolbar">
         <label>
           {t("当前研究问题", "Current question scope")}
@@ -614,9 +618,9 @@ export function BuyerResearchWorkflow({
                     </Button>
                   </div>
                 </div>
-                <p>{questions.find((q) => q.id === s.questionId)?.title}</p>
+                <p>{(() => { const q = questions.find((q) => q.id === s.questionId); return q ? titleOf(q) : t("待核实", "Unverified"); })()}</p>
                 <p className="claim-meta">
-                  {s.sourceType} · {s.date || t("发布时间未知", "Publication date unknown")} ·{" "}
+                  {locale === "en" ? RESEARCH_SOURCE_EN[s.sourceType] ?? s.sourceType : s.sourceType} · {displayValue(s.date, locale) || t("发布时间未知", "Publication date unknown")} ·{" "}
                   {s.access === "verified"
                     ? t("用户已核验", "Verified by user")
                     : s.access === "unavailable"
@@ -649,7 +653,13 @@ export function BuyerResearchWorkflow({
       )}
       {stage === 4 && (
         <>
-          <SectionHeading title={t("05 研究总结", "05 Evidence-based Synthesis")} />
+          <SectionHeading title={t("04 研究结果总结", "04 Research Summary")} extra={
+            <Button asChild disabled={!researchCompleted.length} variant="outline">
+              <Link to="/proposal" onClick={(event) => { if (!researchCompleted.length) { event.preventDefault(); return; } toast.success(t("调研结果已同步至客户方案", "Research results are available in the client proposal")); }}>
+                {t("同步至客户方案", "Sync to client proposal")} <ArrowRight />
+              </Link>
+            </Button>
+          } />
           {selectedQuestions.map((q) =>
             researchCompleted.includes(q.id) ? (
               <ResearchSynthesis key={q.id} question={q} evidence={evidence} />
@@ -711,18 +721,18 @@ function ResearchSynthesis({
                       : t("证据缺口", "Evidence gap")}
                 </span>
                 <strong className="block">
-                  [{e.id}] {e.title}
+                  [{e.id}] {displayValue(e.title, locale)}
                 </strong>
-                <blockquote>{e.excerpt || e.conclusion}</blockquote>
+                <blockquote>{displayValue(e.excerpt || e.conclusion, locale)}</blockquote>
                 <p>
-                  {t("匹配理由", "Match rationale")}: {e.matchReason || t("待补充", "Pending")}
+                  {t("匹配理由", "Match rationale")}: {displayValue(e.matchReason, locale) || t("待补充", "Pending")}
                 </p>
                 <p>
-                  {t("局限", "Limitation")}: {e.limitation || t("待评估", "Not assessed")}
+                  {t("局限", "Limitation")}: {displayValue(e.limitation, locale) || t("待评估", "Not assessed")}
                 </p>
                 {safeSourceUrl(e.url) && (
                   <a href={e.url} className="source-link" target="_blank" rel="noopener noreferrer">
-                    {e.source || e.title} · {e.date || t("日期未知", "Date unknown")}{" "}
+                    {e.source || displayValue(e.title, locale)} · {displayValue(e.date, locale) || t("日期未知", "Date unknown")}{" "}
                     <ExternalLink size={12} />
                   </a>
                 )}
@@ -751,7 +761,7 @@ function ResearchSynthesis({
       <h4>{t("待验证事项", "Pending verification")}</h4>
       <ul>
         {s.pending.length ? (
-          [...new Set(s.pending)].map((v) => <li key={v}>{v}</li>)
+          [...new Set(s.pending)].map((v) => <li key={v}>{displayValue(v, locale)}</li>)
         ) : (
           <li>
             {t(

@@ -87,6 +87,7 @@ export type CompanyProfile = {
 };
 
 export type HistorySnapshot = {
+  proposalNotes?: Partial<Record<"zh" | "en", Record<string, string>>>;
   researchQuestions?: import("./buyer-research").ResearchQuestion[];
   researchSources?: import("./buyer-research").ResearchSource[];
   researchCompleted?: string[];
