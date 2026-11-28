@@ -90,7 +90,7 @@ function LandingPage() {
             <span className="size-1.5 rounded-full bg-primary" /> {t("GEO 营销服务 · 演示版本", "GEO Marketing Services · Demo")}
           </span>
           <h1 className="mt-6 max-w-5xl text-3xl font-semibold leading-[1.2] wrap-break-word sm:text-4xl lg:text-5xl">
-            {t("GEO 营销服务双端研究与售前决策支持平台", "GEO Buyer Evidence Studio — B2B & Consumer AI Search Intelligence Platform")}
+            {t("GEO 双端 AI 搜索研究与售前决策支持平台", "GEO Dual-Sided AI Search Research & Pre-sales Decision Support Platform")}
           </h1>
           <p className="mt-5 max-w-3xl leading-7 text-muted-foreground">
             {t("连接企业品牌竞争力与买家 AI 搜索决策，让品牌诊断有数据，让优化判断有证据。一个平台、两个视角、一套关联的决策体系。", "Connecting brand competitiveness with buyer AI search decisions: data behind every diagnosis, evidence behind every optimization. One platform, two perspectives, one linked decision system.")}
@@ -108,18 +108,18 @@ function LandingPage() {
             </article>
             <article className="flex flex-col rounded-lg border border-foreground/15 bg-foreground p-7 text-background">
               <span className="grid size-11 place-items-center rounded-lg bg-background text-foreground"><ShoppingBag size={20} /></span>
-              <span className="mt-5 text-xs font-semibold tracking-normal opacity-70">{t("入口 B · 消费决策研究", "ENTRY B · CONSUMER INTELLIGENCE")}</span>
-              <h2 className="mt-2 text-2xl font-semibold">{t("AI 消费决策研究", "AI Consumer Intelligence")}</h2>
-              <p className="mt-3 flex-1 text-sm leading-6 opacity-75">{t("面向个人消费者，提供需求分析、产品研究、品牌口碑分析及购买决策建议。", "For individual consumers: needs analysis, product research, brand and review assessment, and purchase recommendations.")}</p>
-              <p className="mt-4 text-xs opacity-60">{t("需求分析 → 产品研究 → 品牌与口碑 → 购买建议", "Needs → Products → Brand & Reviews → Purchase Decision")}</p>
+              <span className="mt-5 text-xs font-semibold tracking-normal opacity-70">{t("入口 B · 用户搜索研究", "ENTRY B · AI SEARCH & DECISION RESEARCH")}</span>
+              <h2 className="mt-2 text-2xl font-semibold">{t("AI 用户搜索与决策研究", "AI Search & Decision Research")}</h2>
+              <p className="mt-3 flex-1 text-sm leading-6 opacity-75">{t("研究企业采购商（B2B）与普通消费者（B2C）如何通过 ChatGPT、Gemini、Google AI、DeepSeek 搜索产品、比较品牌并做出决策。", "Study how B2B buyers and B2C consumers use ChatGPT, Gemini, Google AI and DeepSeek to search, compare brands and decide.")}</p>
+              <p className="mt-4 text-xs opacity-60">{t("B2B 采购研究 · B2C 消费研究 · 共用同一研究流程", "B2B buyer research · B2C consumer research · one shared flow")}</p>
               <Button size="lg" variant="secondary" className="mt-6 self-start" asChild>
-                <Link to="/consumer">{t("进入消费决策研究", "Open consumer research")} <ArrowRight /></Link>
+                <Link to="/consumer/research">{t("进入用户搜索研究", "Open AI search research")} <ArrowRight /></Link>
               </Button>
             </article>
           </div>
           <p className="mt-5 rounded-lg border border-border bg-card px-5 py-4 text-sm leading-6 text-muted-foreground">
             <strong className="text-foreground">{t("双端联动：", "Linked: ")}</strong>
-            {t("B 端发现品牌问题 → 同步至 C 端观察买家 AI 搜索与品牌呈现 → 回传为直接证据、间接证据和证据缺口 → B 端验证问题并生成报价与客户方案。", "Brand side finds issues → consumer side observes buyer AI search and brand presentation → results return as direct, indirect and gap evidence → brand side verifies and builds pricing and proposal.")}
+            {t("B 端品牌诊断 → C 端用户搜索研究 → 公开证据提取与匹配 → 验证品牌问题 → 智能报价 → 客户方案。", "Brand diagnosis → user AI search research → public evidence extraction and matching → verify brand issues → pricing → client proposal.")}
           </p>
         </div>
       </section>

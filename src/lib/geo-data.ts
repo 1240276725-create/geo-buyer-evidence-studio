@@ -213,13 +213,13 @@ export const PENDING_EVIDENCE = "待补充证据";
 export const UNVERIFIED = "待核实";
 
 export const DEFAULT_PROFILE: CompanyProfile = {
-  company: "示例工业品牌（演示）",
+  company: "Allshelter（演示案例）",
   industry: "工业设备",
   market: "美国",
   product: "集装箱篷房",
   audience: "工厂、仓库、设备租赁公司采购负责人",
-  brandName: "本品牌",
-  competitorName: "竞品 A",
+  brandName: "Allshelter",
+  competitorName: "ClearSpan",
   owner: "陈晓",
   email: "demo@example.com",
 };
@@ -256,7 +256,7 @@ export const DEFAULT_ANSWER_SAMPLES: AiAnswerSample[] = [
     question:
       "What should a warehouse operator consider when choosing a temporary storage shelter?",
     answer:
-      "演示回答：应比较跨度、抗风雪能力、安装周期与本地规范。回答列举了竞品 A，并将本品牌列为可选项，但未提供引用链接。",
+      "演示回答：应比较跨度、抗风雪能力、安装周期与本地规范。回答列举了ClearSpan，并将Allshelter列为可选项，但未提供引用链接。",
     sampledAt: "2026-11-26 · 演示采样记录",
     buyerStage: "供应商初筛",
     brandMentioned: true,
@@ -271,7 +271,7 @@ export const DEFAULT_ANSWER_SAMPLES: AiAnswerSample[] = [
     platform: "Google AI",
     question: "Best container shelter suppliers for industrial equipment storage in the US",
     answer:
-      "演示回答：结果包含本品牌产品页及竞品 A 的行业资料，本品牌被提及并引用，但未进入推荐列表。",
+      "演示回答：结果包含Allshelter产品页及ClearSpan 的行业资料，Allshelter被提及并引用，但未进入推荐列表。",
     sampledAt: "2026-11-26 · 演示采样记录",
     buyerStage: "供应商比较",
     brandMentioned: true,
@@ -285,14 +285,14 @@ export const DEFAULT_ANSWER_SAMPLES: AiAnswerSample[] = [
     id: "sample-3",
     platform: "ChatGPT",
     question: "How do equipment rental companies protect machines outdoors?",
-    answer: "演示回答：回答讨论篷房、室内仓库与防护罩，仅提及竞品 A，未识别到本品牌。",
+    answer: "演示回答：回答讨论篷房、室内仓库与防护罩，仅提及ClearSpan，未识别到Allshelter。",
     sampledAt: "2026-11-26 · 演示采样记录",
     buyerStage: "需求探索",
     brandMentioned: false,
     brandRecommended: false,
     brandCited: false,
     competitorMentioned: true,
-    informationAccuracy: "无本品牌信息可核验",
+    informationAccuracy: "无Allshelter信息可核验",
     coverage: "设备租赁买家场景未覆盖",
   },
 ];

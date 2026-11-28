@@ -39,6 +39,7 @@ const NAV = [
 ];
 
 const CONSUMER_NAV = [
+  { path: "/consumer/research", label: "AI 用户搜索与决策研究", icon: ShoppingBag, step: "00" },
   { path: "/consumer", label: "需求分析", icon: ListChecks, step: "01" },
   { path: "/consumer/products", label: "产品研究", icon: PackageSearch, step: "02" },
   { path: "/consumer/reviews", label: "品牌与口碑分析", icon: MessageSquareText, step: "03" },
@@ -59,6 +60,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
             客户方案: "Client Proposal",
             历史研究项目: "Project History",
             需求分析: "Needs Analysis",
+            "AI 用户搜索与决策研究": "AI Search & Decision Research",
             产品研究: "Product Research",
             品牌与口碑分析: "Brand & Reviews",
             购买决策建议: "Purchase Decision",

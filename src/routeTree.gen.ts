@@ -19,6 +19,7 @@ import { Route as ResearchRouteImport } from './routes/research'
 import { Route as ConsumerIndexRouteImport } from './routes/consumer.index'
 import { Route as ConsumerDecisionRouteImport } from './routes/consumer.decision'
 import { Route as ConsumerProductsRouteImport } from './routes/consumer.products'
+import { Route as ConsumerResearchRouteImport } from './routes/consumer.research'
 import { Route as ConsumerReviewsRouteImport } from './routes/consumer.reviews'
 
 const IndexRoute = IndexRouteImport.update({
@@ -71,6 +72,11 @@ const ConsumerProductsRoute = ConsumerProductsRouteImport.update({
   path: '/consumer/products',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ConsumerResearchRoute = ConsumerResearchRouteImport.update({
+  id: '/consumer/research',
+  path: '/consumer/research',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ConsumerReviewsRoute = ConsumerReviewsRouteImport.update({
   id: '/consumer/reviews',
   path: '/consumer/reviews',
@@ -87,6 +93,7 @@ export interface FileRoutesByFullPath {
   '/research': typeof ResearchRoute
   '/consumer/decision': typeof ConsumerDecisionRoute
   '/consumer/products': typeof ConsumerProductsRoute
+  '/consumer/research': typeof ConsumerResearchRoute
   '/consumer/reviews': typeof ConsumerReviewsRoute
   '/consumer/': typeof ConsumerIndexRoute
 }
@@ -100,6 +107,7 @@ export interface FileRoutesByTo {
   '/research': typeof ResearchRoute
   '/consumer/decision': typeof ConsumerDecisionRoute
   '/consumer/products': typeof ConsumerProductsRoute
+  '/consumer/research': typeof ConsumerResearchRoute
   '/consumer/reviews': typeof ConsumerReviewsRoute
   '/consumer': typeof ConsumerIndexRoute
 }
@@ -114,6 +122,7 @@ export interface FileRoutesById {
   '/research': typeof ResearchRoute
   '/consumer/decision': typeof ConsumerDecisionRoute
   '/consumer/products': typeof ConsumerProductsRoute
+  '/consumer/research': typeof ConsumerResearchRoute
   '/consumer/reviews': typeof ConsumerReviewsRoute
   '/consumer/': typeof ConsumerIndexRoute
 }
@@ -129,6 +138,7 @@ export interface FileRouteTypes {
     | '/research'
     | '/consumer/decision'
     | '/consumer/products'
+    | '/consumer/research'
     | '/consumer/reviews'
     | '/consumer/'
   fileRoutesByTo: FileRoutesByTo
@@ -142,6 +152,7 @@ export interface FileRouteTypes {
     | '/research'
     | '/consumer/decision'
     | '/consumer/products'
+    | '/consumer/research'
     | '/consumer/reviews'
     | '/consumer'
   id:
@@ -155,6 +166,7 @@ export interface FileRouteTypes {
     | '/research'
     | '/consumer/decision'
     | '/consumer/products'
+    | '/consumer/research'
     | '/consumer/reviews'
     | '/consumer/'
   fileRoutesById: FileRoutesById
@@ -169,6 +181,7 @@ export interface RootRouteChildren {
   ResearchRoute: typeof ResearchRoute
   ConsumerDecisionRoute: typeof ConsumerDecisionRoute
   ConsumerProductsRoute: typeof ConsumerProductsRoute
+  ConsumerResearchRoute: typeof ConsumerResearchRoute
   ConsumerReviewsRoute: typeof ConsumerReviewsRoute
   ConsumerIndexRoute: typeof ConsumerIndexRoute
 }
@@ -245,6 +258,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ConsumerProductsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/consumer/research': {
+      id: '/consumer/research'
+      path: '/consumer/research'
+      fullPath: '/consumer/research'
+      preLoaderRoute: typeof ConsumerResearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/consumer/reviews': {
       id: '/consumer/reviews'
       path: '/consumer/reviews'
@@ -265,6 +285,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResearchRoute: ResearchRoute,
   ConsumerDecisionRoute: ConsumerDecisionRoute,
   ConsumerProductsRoute: ConsumerProductsRoute,
+  ConsumerResearchRoute: ConsumerResearchRoute,
   ConsumerReviewsRoute: ConsumerReviewsRoute,
   ConsumerIndexRoute: ConsumerIndexRoute,
 }

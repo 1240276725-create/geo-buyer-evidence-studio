@@ -70,13 +70,13 @@ export const AI_PLATFORMS = [
 export type PlatformId = (typeof AI_PLATFORMS)[number]["id"];
 export type DiagnosisSetup = {
   website: string;
-  competitors: Array<{ id: string; name: string }>;
+  competitors: Array<{ id: string; name: string; website?: string }>;
   platforms: PlatformId[];
   questions: Array<{ id: string; zh: string; en: string }>;
 };
 export const DEFAULT_DIAGNOSIS_SETUP: DiagnosisSetup = {
-  website: "",
-  competitors: [{ id: "competitor-a", name: "竞品 A" }],
+  website: "https://www.allshelterusa.com/",
+  competitors: [{ id: "competitor-a", name: "ClearSpan", website: "https://www.clearspan.com/" }],
   platforms: ["chatgpt", "google-search"],
   questions: [
     {

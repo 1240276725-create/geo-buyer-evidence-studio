@@ -51,3 +51,5 @@ use the editor.
 - Quotation and proposal apply scopeQuoteConfig before calculating displayed fees; why: legacy catalogue selections in snapshots must not produce hidden charges after the catalogue UI is removed.
 - Client proposal sections are diagnosis, buyer research (including evidence), and pricing only; why: page, copy and exports must share the same three-part structure.
 - Monitoring model selections live in QuoteConfig, independently of diagnosis targets; geo-calc owns provisional per-model weekly rates and service-labels renders their breakdown; why: scope changes, snapshots and proposal exports must share fees without changing diagnostic data.
+- AI Search & Decision Research (`/consumer/research`) uses `src/lib/search-research.ts` for B2B/B2C cases, simulated answers and evidence conversion (`c-link-sr-` prefix, never "supported"); why: both modes share one flow while B2C never carries B2B-only analysis.
+- Default enterprise demo case is Allshelter vs ClearSpan (US container shelters); why: the user chose a real brand case for demos, metrics stay labelled demo.

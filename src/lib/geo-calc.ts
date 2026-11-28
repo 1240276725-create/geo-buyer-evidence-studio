@@ -65,12 +65,12 @@ export function rowErrors(row: PlatformRow): string[] {
   if (COUNT_KEYS.some((key) => !isCount(row[key]))) errors.push("监测数量必须为非负整数");
   if (row.answers > row.queries) errors.push("有效回答数不能大于发起查询数");
   const comparisons: Array<[number, string]> = [
-    [row.brand, "本品牌提及数"],
-    [row.competitor, "竞品 A 提及数"],
-    [row.brandRecommended, "本品牌推荐数"],
-    [row.brandCited, "本品牌引用数"],
-    [row.competitorRecommended, "竞品 A 推荐数"],
-    [row.competitorCited, "竞品 A 引用数"],
+    [row.brand, "Allshelter提及数"],
+    [row.competitor, "ClearSpan 提及数"],
+    [row.brandRecommended, "Allshelter推荐数"],
+    [row.brandCited, "Allshelter引用数"],
+    [row.competitorRecommended, "ClearSpan 推荐数"],
+    [row.competitorCited, "ClearSpan 引用数"],
   ];
   comparisons.forEach(([value, label]) => {
     if (value > row.answers) errors.push(`${label}不能大于有效回答数`);
@@ -143,10 +143,10 @@ function buildConclusions(platforms: RateResult[], overall: RateResult): string[
   const mentioned = platforms.filter((p) => p.brand > 0).map((p) => p.platform);
   const presence =
     mentioned.length === platforms.length
-      ? `本品牌在 ${platforms.map((p) => p.platform).join(" 和 ")} 上均有提及`
+      ? `Allshelter在 ${platforms.map((p) => p.platform).join(" 和 ")} 上均有提及`
       : mentioned.length === 0
-        ? "本品牌在各监测平台上均未被提及"
-        : `本品牌仅在 ${mentioned.join("、")} 上有提及`;
+        ? "Allshelter在各监测平台上均未被提及"
+        : `Allshelter仅在 ${mentioned.join("、")} 上有提及`;
   const relation =
     overall.brandRate < overall.competitorRate
       ? "低于"
@@ -154,16 +154,16 @@ function buildConclusions(platforms: RateResult[], overall: RateResult): string[
         ? "高于"
         : "持平于";
   out.push(
-    `${presence}，整体提及率为 ${formatRate(overall.brandRate)}，${relation}竞品 A 的 ${formatRate(overall.competitorRate)}。`,
+    `${presence}，整体提及率为 ${formatRate(overall.brandRate)}，${relation}ClearSpan 的 ${formatRate(overall.competitorRate)}。`,
   );
   out.push(
-    `整体推荐率为 ${formatRate(overall.brandRecommendRate)}，引用率为 ${formatRate(overall.brandCitationRate)}；竞品 A 分别为 ${formatRate(overall.competitorRecommendRate)} 和 ${formatRate(overall.competitorCitationRate)}。`,
+    `整体推荐率为 ${formatRate(overall.brandRecommendRate)}，引用率为 ${formatRate(overall.brandCitationRate)}；ClearSpan 分别为 ${formatRate(overall.competitorRecommendRate)} 和 ${formatRate(overall.competitorCitationRate)}。`,
   );
   if (overall.brandRate < overall.competitorRate)
     out.push(
       "当前演示样本显示品牌可见度与竞品存在差距，需将差距转为待核验命题，而非推断市场因果关系。",
     );
-  else out.push("当前演示样本中的品牌曝光不低于竞品 A，可持续按统一口径复核。");
+  else out.push("当前演示样本中的品牌曝光不低于ClearSpan，可持续按统一口径复核。");
   return out;
 }
 
@@ -180,23 +180,23 @@ export function buildResearchClaims(result: DiagnosisResult): ResearchClaim[] {
   return [
     {
       id: "visibility-gap",
-      title: "本品牌 AI 可见度是否低于竞品？",
-      detail: `演示样本：本品牌整体提及率 ${formatRate(o.brandRate)}，竞品 A ${formatRate(o.competitorRate)}。`,
+      title: "Allshelter AI 可见度是否低于竞品？",
+      detail: `演示样本：Allshelter整体提及率 ${formatRate(o.brandRate)}，ClearSpan ${formatRate(o.competitorRate)}。`,
       kind: "ai-metric",
       evidenceRequirement:
         "需原始测试问题、模型回答、采样记录与统一统计口径；行业报告不能验证此命题。",
     },
     {
       id: "recommendation-gap",
-      title: "本品牌 AI 推荐表现是否存在差距？",
-      detail: `演示样本：本品牌整体推荐率 ${formatRate(o.brandRecommendRate)}，竞品 A ${formatRate(o.competitorRecommendRate)}。`,
+      title: "Allshelter AI 推荐表现是否存在差距？",
+      detail: `演示样本：Allshelter整体推荐率 ${formatRate(o.brandRecommendRate)}，ClearSpan ${formatRate(o.competitorRecommendRate)}。`,
       kind: "ai-metric",
       evidenceRequirement: "需核验推荐识别规则及逐条原始回答，不能以提及率代替推荐率。",
     },
     {
       id: "citation-gap",
-      title: "本品牌是否缺少可引用的信息来源？",
-      detail: `演示样本：本品牌整体引用率 ${formatRate(o.brandCitationRate)}，竞品 A ${formatRate(o.competitorCitationRate)}。`,
+      title: "Allshelter是否缺少可引用的信息来源？",
+      detail: `演示样本：Allshelter整体引用率 ${formatRate(o.brandCitationRate)}，ClearSpan ${formatRate(o.competitorCitationRate)}。`,
       kind: "ai-metric",
       evidenceRequirement: "需逐条检查引用链接、来源类型和有效回答，并核对品牌信息覆盖情况。",
     },
@@ -260,7 +260,7 @@ export function validationRules(rows: PlatformRow[]): ValidationRule[] {
     {
       name: "识别数量 ≤ 有效回答数",
       description: "提及、推荐与引用数量均不得超过有效回答数量。",
-      check: `本次检查：本品牌提及 ${t.brand}、推荐 ${t.brandRecommended}、引用 ${t.brandCited}；有效回答 ${t.answers}。`,
+      check: `本次检查：Allshelter提及 ${t.brand}、推荐 ${t.brandRecommended}、引用 ${t.brandCited}；有效回答 ${t.answers}。`,
       pass: allInts && !mentionIssues.length,
       issues: allInts ? mentionIssues : intIssue,
     },
@@ -283,7 +283,7 @@ export function validationRules(rows: PlatformRow[]): ValidationRule[] {
     {
       name: "整体比率按汇总分子和分母计算",
       description: "不允许直接平均不同平台的百分比。",
-      check: `本品牌：(${rows.map((r) => r.brand).join("+")})/(${rows.map((r) => r.answers).join("+")})=${formatRate(ob)}。竞品 A：(${rows.map((r) => r.competitor).join("+")})/(${rows.map((r) => r.answers).join("+")})=${formatRate(oc)}。`,
+      check: `Allshelter：(${rows.map((r) => r.brand).join("+")})/(${rows.map((r) => r.answers).join("+")})=${formatRate(ob)}。ClearSpan：(${rows.map((r) => r.competitor).join("+")})/(${rows.map((r) => r.answers).join("+")})=${formatRate(oc)}。`,
       pass: allInts && !anyAbnormal,
       issues: [...intIssue, ...(anyAbnormal ? ["存在数据异常，整体比率已暂停计算"] : [])],
     },
@@ -439,7 +439,7 @@ export function buildDemoDiagnosis(
             question: question.zh || question.en,
             questionEn: question.en || question.zh,
             answer: valid
-              ? `演示回答：${brandMentioned ? `提及 ${brand}` : "未提及本品牌"}；${brandRecommended ? "明确推荐本品牌" : "未推荐本品牌"}。竞品提及：${named || "无"}。请核验跨度、抗风雪要求、安装周期及当地规范。`
+              ? `演示回答：${brandMentioned ? `提及 ${brand}` : "未提及Allshelter"}；${brandRecommended ? "明确推荐Allshelter" : "未推荐Allshelter"}。竞品提及：${named || "无"}。请核验跨度、抗风雪要求、安装周期及当地规范。`
               : "演示失败记录：空回答，不计入有效回答。",
             answerEn: valid
               ? `Demo answer: ${brandMentioned ? `mentions ${brand}` : "does not mention the brand"}; ${brandRecommended ? "explicitly recommends the brand" : "does not recommend the brand"}. Competitors mentioned: ${named || "none"}. Verify span, wind and snow requirements, installation time and local regulations.`

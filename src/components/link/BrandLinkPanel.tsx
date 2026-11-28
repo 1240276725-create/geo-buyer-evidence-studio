@@ -97,20 +97,20 @@ export function BrandLinkPanel() {
 
   const sync = () => {
     apply();
-    toast.success(t("已同步至买家研究", "Synced to buyer research"));
+    toast.success(t("已同步至用户研究", "Synced to user research"));
   };
 
   return (
     <section className="mt-6 rounded-xl border border-border bg-card p-5" aria-label={t("双端联动", "B2B–consumer link")}>
       <SectionHeading
-        title={t("双端联动：同步至买家研究", "Link: sync to buyer research")}
+        title={t("双端联动：同步至用户研究", "Link: sync to user research")}
         subtitle={t("将品牌、产品、竞品、目标市场、诊断问题和待验证买家问题传递到 C 端（演示）", "Send brand, product, competitors, market, diagnosis issues and buyer questions to the consumer side (demo)")}
         extra={
           <div className="flex flex-wrap items-center gap-2">
             <StatusChip status={status} />
             <Button onClick={sync} disabled={status !== "pending"}>
               {status === "pending" ? (brief ? <RefreshCw /> : <ArrowRight />) : <Check />}
-              {status === "pending" ? (brief ? t("重新同步至买家研究", "Re-sync to buyer research") : t("同步至买家研究", "Sync to buyer research")) : t("已同步至买家研究", "Synced to buyer research")}
+              {status === "pending" ? (brief ? t("重新同步至用户研究", "Re-sync to user research") : t("同步至用户研究", "Sync to user research")) : t("已同步至用户研究", "Synced to user research")}
             </Button>
           </div>
         }
@@ -130,7 +130,7 @@ export function BrandLinkPanel() {
         </div>
       )}
       {status !== "pending" && !returnedAt && (
-        <Button variant="outline" className="mt-3" asChild><Link to="/consumer">{t("进入 C 端观察买家搜索", "Open consumer-side buyer search")} <ArrowRight /></Link></Button>
+        <Button variant="outline" className="mt-3" asChild><Link to="/consumer/research">{t("进入 B2B 采购研究", "Open B2B buyer research")} <ArrowRight /></Link></Button>
       )}
     </section>
   );

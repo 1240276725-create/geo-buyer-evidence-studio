@@ -7,6 +7,10 @@ import {
   type ConsumerProduct,
   type ReviewSummary,
 } from "./consumer-data";
+import type { ResearchMode, SearchPlatform, SearchResult } from "./search-research";
+
+export type SearchState = { mode: ResearchMode; platforms: SearchPlatform[]; need: Record<ResearchMode, string>; results: Record<ResearchMode, SearchResult[]>; returnedAt: string };
+const DEFAULT_SEARCH: SearchState = { mode: "b2b", platforms: ["ChatGPT", "Google AI"], need: { b2b: "", b2c: "" }, results: { b2b: [], b2c: [] }, returnedAt: "" };
 
 type ConsumerWorkspace = {
   needs: ConsumerNeeds;
@@ -18,6 +22,8 @@ type ConsumerWorkspace = {
   /** Needs exactly as received from the latest B-side sync; C can adjust needs but restore these. */
   syncedNeeds: ConsumerNeeds | null;
   setSyncedNeeds: (v: ConsumerNeeds | null) => void;
+  search: SearchState;
+  setSearch: (v: SearchState) => void;
 };
 
 const Ctx = createContext<ConsumerWorkspace | null>(null);
@@ -28,7 +34,8 @@ export function ConsumerProvider({ children }: { children: ReactNode }) {
   const [products, setProducts] = useState<ConsumerProduct[]>(() => DEFAULT_PRODUCTS.map((p) => ({ ...p, features: [...p.features] })));
   const [reviews, setReviews] = useState<ReviewSummary[]>(() => DEFAULT_REVIEWS.map((r) => ({ ...r })));
   const [syncedNeeds, setSyncedNeeds] = useState<ConsumerNeeds | null>(null);
-  const value = useMemo(() => ({ needs, setNeeds, products, setProducts, reviews, setReviews, syncedNeeds, setSyncedNeeds }), [needs, products, reviews, syncedNeeds]);
+  const [search, setSearch] = useState<SearchState>(DEFAULT_SEARCH);
+  const value = useMemo(() => ({ needs, setNeeds, products, setProducts, reviews, setReviews, syncedNeeds, setSyncedNeeds, search, setSearch }), [needs, products, reviews, syncedNeeds, search]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 
