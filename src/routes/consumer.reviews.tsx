@@ -1,3 +1,5 @@
+import { ResearchStage } from "@/components/workspace/ResearchStage";
+import { useDualLink as useDualLinkStage } from "@/lib/dual-link-store";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { Input } from "@/components/ui/input";
@@ -9,7 +11,7 @@ import { useConsumer } from "@/lib/consumer-store";
 
 export const Route = createFileRoute("/consumer/reviews")({
   head: () => ({ meta: [{ title: "品牌与口碑分析 · AI Consumer Intelligence" }, { name: "description", content: "消费决策研究：围绕核心要求与使用场景分析本品牌及竞品口碑。" }, { property: "og:title", content: "品牌与口碑分析 · AI Consumer Intelligence" }, { property: "og:description", content: "消费决策研究：围绕核心要求与使用场景分析本品牌及竞品口碑。" }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
-  component: ReviewsPage,
+  component: StagePage,
 });
 
 const FIELDS: Array<[keyof ReviewSummary, string]> = [["positive", "正面反馈"], ["issues", "负面反馈"], ["focus", "用户关注点"], ["controversy", "主要争议"]];
@@ -54,6 +56,21 @@ function ReviewsPage() {
         })}
       </div>
       <NextStep to="/consumer/decision" title="下一步：购买决策建议" subtitle="综合需求、性能、价格与口碑给出建议" />
+    </>
+  );
+}
+
+function StagePage() {
+  const { brief } = useDualLinkStage();
+  return (
+    <>
+      <ResearchStage stage="reviews" />
+      {brief && (
+        <details className="mt-6">
+          <summary className="cursor-pointer text-sm text-muted-foreground">B 端同步对象的手动研究工具（独立演示数据）</summary>
+          <ReviewsPage />
+        </details>
+      )}
     </>
   );
 }

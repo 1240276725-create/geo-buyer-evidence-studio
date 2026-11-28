@@ -1,3 +1,5 @@
+import { ResearchStage } from "@/components/workspace/ResearchStage";
+import { useDualLink as useDualLinkStage } from "@/lib/dual-link-store";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { PageHeading } from "@/components/workspace/headings";
@@ -6,7 +8,7 @@ import { useConsumer } from "@/lib/consumer-store";
 
 export const Route = createFileRoute("/consumer/decision")({
   head: () => ({ meta: [{ title: "购买决策建议 · AI Consumer Intelligence" }, { name: "description", content: "消费决策研究：按最看重因素加权需求、价格、性能与口碑，确定性计算演示购买建议。" }, { property: "og:title", content: "购买决策建议 · AI Consumer Intelligence" }, { property: "og:description", content: "消费决策研究：按最看重因素加权需求、价格、性能与口碑，确定性计算演示购买建议。" }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
-  component: DecisionPage,
+  component: StagePage,
 });
 
 const v = (x: number | null, suffix = "") => (x === null ? PENDING : `${x}${suffix}`);
@@ -56,6 +58,21 @@ function DecisionPage() {
           </tbody>
         </table>
       </div>
+    </>
+  );
+}
+
+function StagePage() {
+  const { brief } = useDualLinkStage();
+  return (
+    <>
+      <ResearchStage stage="decision" />
+      {brief && (
+        <details className="mt-6">
+          <summary className="cursor-pointer text-sm text-muted-foreground">B 端同步对象的手动研究工具（独立演示数据）</summary>
+          <DecisionPage />
+        </details>
+      )}
     </>
   );
 }

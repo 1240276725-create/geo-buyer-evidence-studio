@@ -68,6 +68,7 @@ function SearchResearchPage() {
 
   return (
     <>
+      <><div className="mb-4 flex justify-end"><Button asChild><Link to="/consumer">{t("下一步：需求分析", "Next: Demand Analysis")}</Link></Button></div></>
       <PageHeading label="00 · AI SEARCH & DECISION RESEARCH" title={t("AI 用户搜索与决策研究", "AI Search & Decision Research")} description={t("选择研究模式、平台与问题，查看模拟 AI 回答，提取品牌、推荐理由、引用来源与决策因素。所有回答为模拟回答 / Simulated Response。", "Pick a mode, platforms and questions to view simulated AI answers and extract brands, reasons, sources and decision factors. All answers are simulated.")} />
 
       <section className="form-section" aria-label={t("研究模式", "Research mode")}>
@@ -84,8 +85,8 @@ function SearchResearchPage() {
         )}
         <div className="mt-4">
           <label className="field-label" htmlFor="sr-need">{t("1. 研究需求", "1. Research need")}</label>
-          <Input id="sr-need" placeholder={L(kase.need)} value={search.need[mode]} onChange={(e) => setSearch({ ...search, need: { ...search.need, [mode]: e.target.value } })} />
-          <p className="mt-1 text-xs text-muted-foreground">{t("自定义需求会写入报告；预置模拟回答仅覆盖下方示例问题。", "Custom needs go into the report; preset simulated answers only cover the example questions below.")}</p>
+          <Input id="sr-need" placeholder={L(kase.need)} value={search.need[mode]} onChange={(e) => setSearch({ ...search, need: { ...search.need, [mode]: e.target.value }, results: { ...search.results, [mode]: [] } })} />
+          <p className="mt-1 text-xs text-muted-foreground">{t("修改需求会清空本模式的旧回答；后续四个界面读取同一研究上下文。","Editing the need clears this mode’s old answers; the next four stages read the same context.")} {t("自定义需求会写入报告；预置模拟回答仅覆盖下方示例问题。", "Custom needs go into the report; preset simulated answers only cover the example questions below.")}</p>
         </div>
         <fieldset className="mt-4">
           <legend className="field-label">{t("2. 研究平台", "2. Platforms")}</legend>

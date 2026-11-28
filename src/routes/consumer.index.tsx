@@ -1,3 +1,5 @@
+import { ResearchStage } from "@/components/workspace/ResearchStage";
+import { useDualLink as useDualLinkStage } from "@/lib/dual-link-store";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 
@@ -10,7 +12,7 @@ import { ConsumerLinkPanel } from "@/components/link/ConsumerLinkPanel";
 
 export const Route = createFileRoute("/consumer/")({
   head: () => ({ meta: [{ title: "需求分析 · AI Consumer Intelligence" }, { name: "description", content: "消费决策研究：设定购买需求、预算和必备功能，形成独立的演示购买条件。" }, { property: "og:title", content: "需求分析 · AI Consumer Intelligence" }, { property: "og:description", content: "消费决策研究：设定购买需求、预算和必备功能，形成独立的演示购买条件。" }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
-  component: NeedsPage,
+  component: StagePage,
 });
 
 const PRIORITIES: ConsumerNeeds["priority"][] = ["价格", "性能", "口碑"];
@@ -74,6 +76,21 @@ function NeedsPage() {
         </ul>
       </section>
       <NextStep to="/consumer/products" title="下一步：产品研究" subtitle="按以上条件对比候选产品" />
+    </>
+  );
+}
+
+function StagePage() {
+  const { brief } = useDualLinkStage();
+  return (
+    <>
+      <ResearchStage stage="needs" />
+      {brief && (
+        <details className="mt-6">
+          <summary className="cursor-pointer text-sm text-muted-foreground">B 端同步对象的手动研究工具（独立演示数据）</summary>
+          <NeedsPage />
+        </details>
+      )}
     </>
   );
 }

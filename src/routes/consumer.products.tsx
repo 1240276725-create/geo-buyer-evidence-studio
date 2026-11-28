@@ -1,3 +1,5 @@
+import { ResearchStage } from "@/components/workspace/ResearchStage";
+import { useDualLink as useDualLinkStage } from "@/lib/dual-link-store";
 import { createFileRoute } from "@tanstack/react-router";
 import { Check, CircleHelp, X } from "lucide-react";
 
@@ -10,7 +12,7 @@ import { useDualLink } from "@/lib/dual-link-store";
 
 export const Route = createFileRoute("/consumer/products")({
   head: () => ({ meta: [{ title: "产品研究 · AI Consumer Intelligence" }, { name: "description", content: "消费决策研究：按同步需求生成研究指标，对比本品牌与竞品。" }, { property: "og:title", content: "产品研究 · AI Consumer Intelligence" }, { property: "og:description", content: "消费决策研究：按同步需求生成研究指标，对比本品牌与竞品。" }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
-  component: ProductsPage,
+  component: StagePage,
 });
 
 const num = (v: string) => (v.trim() === "" ? null : Math.max(0, Number(v) || 0));
@@ -106,6 +108,21 @@ function ProductsPage() {
         </section>
       )}
       <NextStep to="/consumer/reviews" title="下一步：品牌与口碑分析" subtitle="围绕核心要求与使用场景分析评价" />
+    </>
+  );
+}
+
+function StagePage() {
+  const { brief } = useDualLinkStage();
+  return (
+    <>
+      <ResearchStage stage="products" />
+      {brief && (
+        <details className="mt-6">
+          <summary className="cursor-pointer text-sm text-muted-foreground">B 端同步对象的手动研究工具（独立演示数据）</summary>
+          <ProductsPage />
+        </details>
+      )}
     </>
   );
 }
