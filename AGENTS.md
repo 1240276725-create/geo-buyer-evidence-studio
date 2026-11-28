@@ -38,6 +38,7 @@ use the editor.
 - Evidence rules (AI-metric claims need raw AI answers as direct evidence; indirect evidence never "supported") live in `evidenceRuleError`; why: industry reports must not prove brand AI metrics.
 - Agents are simulated UI (`AgentRunDialog`) and must be labelled as such; why: no real search or model calls exist.
 - The consumer flow (`/consumer/*`) uses its own in-memory store `src/lib/consumer-store.tsx` and deterministic scoring in `src/lib/consumer-calc.ts`; why: enterprise and consumer flows must never share data or outputs.
+- B↔C linkage goes only through `src/lib/dual-link-store.tsx` explicit sync packets keyed by project+brand (`dual-link.ts`); returned evidence uses the `c-link-` id prefix and is never "supported"; why: the two flows stay separate except for traceable, demo-labelled handoffs.
 - `WorkspaceShell` picks enterprise or consumer navigation by the `/consumer` path prefix; why: each direction shows only its own modules.
 
 - Diagnosis setup and multi-competitor report identities stay in the enterprise workspace store; why: switching languages or routes must not reset inputs or break shared report data.

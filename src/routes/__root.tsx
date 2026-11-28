@@ -18,6 +18,7 @@ import { WorkspaceShell } from "@/components/workspace/WorkspaceShell";
 import { WorkspaceProvider } from "@/lib/workspace-store";
 import { LanguageProvider } from "@/lib/i18n";
 import { ConsumerProvider } from "@/lib/consumer-store";
+import { DualLinkProvider } from "@/lib/dual-link-store";
 
 function NotFoundComponent() {
   return (
@@ -142,6 +143,7 @@ function RootComponent() {
       <LanguageProvider>
         <WorkspaceProvider>
           <ConsumerProvider>
+          <DualLinkProvider>
             {isLanding ? (
               <Outlet />
             ) : (
@@ -151,6 +153,7 @@ function RootComponent() {
               </WorkspaceShell>
             )}
             <Toaster position="top-center" />
+          </DualLinkProvider>
           </ConsumerProvider>
         </WorkspaceProvider>
       </LanguageProvider>

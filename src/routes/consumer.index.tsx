@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { NextStep, PageHeading, SectionHeading } from "@/components/workspace/headings";
 import { CONSUMER_FEATURES, type ConsumerNeeds } from "@/lib/consumer-data";
 import { useConsumer } from "@/lib/consumer-store";
+import { ConsumerLinkPanel } from "@/components/link/ConsumerLinkPanel";
 
 export const Route = createFileRoute("/consumer/")({
   head: () => ({ meta: [{ title: "需求分析 · AI Consumer Intelligence" }, { name: "description", content: "消费决策研究：设定购买需求、预算和必备功能，形成独立的演示购买条件。" }, { property: "og:title", content: "需求分析 · AI Consumer Intelligence" }, { property: "og:description", content: "消费决策研究：设定购买需求、预算和必备功能，形成独立的演示购买条件。" }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
@@ -20,6 +21,7 @@ function NeedsPage() {
   return (
     <>
       <PageHeading label="01 · NEEDS ANALYSIS" title="需求分析" description="描述购买需求、使用场景与预算，提取关键购买条件。后续产品研究和购买建议都读取这里的条件。" />
+      <ConsumerLinkPanel />
       <section className="form-section">
         <div className="form-grid">
           <div>

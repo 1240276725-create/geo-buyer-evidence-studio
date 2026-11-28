@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { BrandLinkPanel } from "@/components/link/BrandLinkPanel";
 import { BuyerResearchWorkflow } from "@/components/workspace/BuyerResearchWorkflow";
 import { NextStep, PageHeading, SectionHeading } from "@/components/workspace/headings";
 import {
@@ -272,6 +273,7 @@ function ResearchPage() {
       </div>
       </>}
 
+      <BrandLinkPanel />
       <NextStep to="/quotation" title={t("下一步：服务报价", "Next: Service Pricing")} subtitle={t("根据品牌问题、买家需求与证据缺口确定服务范围", "Define service scope from brand challenges, buyer needs and evidence gaps")} />
     </>
   );

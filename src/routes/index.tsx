@@ -90,10 +90,10 @@ function LandingPage() {
             <span className="size-1.5 rounded-full bg-primary" /> {t("GEO 营销服务 · 演示版本", "GEO Marketing Services · Demo")}
           </span>
           <h1 className="mt-6 max-w-5xl text-3xl font-semibold leading-[1.2] wrap-break-word sm:text-4xl lg:text-5xl">
-            {t("GEO 营销服务售前决策支持平台", "GEO Marketing Services Pre-sales Decision Support Platform")}
+            {t("GEO 营销服务双端研究与售前决策支持平台", "GEO Buyer Evidence Studio — B2B & Consumer AI Search Intelligence Platform")}
           </h1>
           <p className="mt-5 max-w-3xl leading-7 text-muted-foreground">
-            {t("一个整合品牌数据诊断、买家调研、服务报价与客户方案生成的 GEO 营销服务售前决策支持平台。", "An integrated platform for brand diagnosis, buyer research, service pricing, and client proposal development.")}
+            {t("连接企业品牌竞争力与买家 AI 搜索决策，让品牌诊断有数据，让优化判断有证据。一个平台、两个视角、一套关联的决策体系。", "Connecting brand competitiveness with buyer AI search decisions: data behind every diagnosis, evidence behind every optimization. One platform, two perspectives, one linked decision system.")}
           </p>
           <div className="mt-10 grid gap-5 md:grid-cols-2 [&>*]:min-w-0">
             <article className="flex flex-col rounded-lg border border-border bg-card p-7 shadow-xl shadow-primary/5">
@@ -117,6 +117,10 @@ function LandingPage() {
               </Button>
             </article>
           </div>
+          <p className="mt-5 rounded-lg border border-border bg-card px-5 py-4 text-sm leading-6 text-muted-foreground">
+            <strong className="text-foreground">{t("双端联动：", "Linked: ")}</strong>
+            {t("B 端发现品牌问题 → 同步至 C 端观察买家 AI 搜索与品牌呈现 → 回传为直接证据、间接证据和证据缺口 → B 端验证问题并生成报价与客户方案。", "Brand side finds issues → consumer side observes buyer AI search and brand presentation → results return as direct, indirect and gap evidence → brand side verifies and builds pricing and proposal.")}
+          </p>
         </div>
       </section>
 

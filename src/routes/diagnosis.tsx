@@ -1,3 +1,4 @@
+import { BrandLinkPanel } from "@/components/link/BrandLinkPanel";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowDownToLine,
@@ -1093,6 +1094,7 @@ function DiagnosisPage() {
               </li>
             ))}
           </ol>
+          <BrandLinkPanel />
         </section>
         <div className="diagnosis-next">
           <div>
